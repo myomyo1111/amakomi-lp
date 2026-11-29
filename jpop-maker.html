@@ -162,7 +162,7 @@ footer a{color:var(--pink-light);text-decoration:none;font-weight:700;}
     <span class="badge">🎵 HIT MAKER</span>
     <h1>J-POPヒットメーカー</h1>
     <p class="lead">ビルボードのデータを貼ってボタンを押すと、<br><b>分析 → Suno指示文 → 作詞 → 発音チェックと訂正 → ジャケット</b>まで一気に作るよ🔗</p>
-    <div class="ver">バージョン 2026-11-01</div>
+    <div class="ver">バージョン 2026-11-29</div>
     <div class="chain" id="chain"></div>
     <div id="offlineBar"></div>
   </header>
@@ -191,6 +191,9 @@ footer a{color:var(--pink-light);text-decoration:none;font-weight:700;}
     <div class="chips" id="vocalChips"></div>
     <label class="lb">🎀 タイトル</label>
     <div class="chips" id="titleModeChips"></div>
+    <div id="ownBox" style="display:none;margin-top:10px;">
+      <input type="text" id="ownTitle" placeholder="作りたい曲のタイトルを書いてね">
+    </div>
     <div class="opt" id="titleNow"></div>
     <label class="lb">🔤 Sunoに歌わせる書き方</label>
     <div class="chips" id="kanaChips"></div>
@@ -353,7 +356,7 @@ function fb(t,m){const a=document.createElement('textarea');a.value=t;document.b
 /* ===== 状態 ===== */
 const VOCALS={'女性':'female vocal','デュオ（男女）':'mixed male and female duet vocals'};
 const STATUSES={'下書き':'','Sunoで作った':'made','発音を直し中':'fixing','完成':'done'};
-const TITLE_MODES={'auto':'おまかせ','pick':'4番で選んだもの'};
+const TITLE_MODES={'auto':'おまかせ','pick':'4番の候補から選ぶ','own':'✏️ 自分で指定する'};
 const KANA_MODES={'rec':'おすすめ（危ない漢字だけかな）','all':'全部かな（いちばん確実）'};
 let state={vocal:'女性',title:'',titleMode:'auto',kana:'rec'};
 let cur=newSong();
@@ -366,12 +369,22 @@ function renderChips(boxId,map,current,onPick){
   box.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>onPick(c.dataset.k)));
 }
 function renderVocal(){renderChips('vocalChips',VOCALS,state.vocal,k=>{state.vocal=k;renderVocal();touched();rebuild();});}
-function setTitleMode(k){state.titleMode=k;renderTitleMode();}
-function renderTitleMode(){renderChips('titleModeChips',TITLE_MODES,state.titleMode,k=>{if(k==='auto')$('customTitle').value='';setTitleMode(k);rebuild();});updateTitleNow();}
+function setTitleMode(k){state.titleMode=TITLE_MODES[k]?k:'auto';renderTitleMode();}
+/* 自分で書いたタイトル（1番と4番の欄はいつも同じ中身） */
+function setCustom(v){v=String(v||'');$('customTitle').value=v;$('ownTitle').value=v;}
+function fixedTitle(){return state.titleMode!=='auto'||!!$('customTitle').value.trim();}
+function renderTitleMode(){renderChips('titleModeChips',TITLE_MODES,state.titleMode,k=>{
+    if(k!=='own')setCustom('');setTitleMode(k);rebuild();
+    if(k==='own'){$('ownTitle').focus();if(!$('ownTitle').value.trim())toast('タイトルを書いてね✏️');}});
+  $('ownBox').style.display=state.titleMode==='own'?'block':'none';updateTitleNow();}
 function updateTitleNow(){const n=$('titleNow');if(!n)return;
-  n.innerHTML=state.titleMode==='pick'
+  const own=$('customTitle').value.trim();
+  n.innerHTML=state.titleMode==='own'
+    ?(own?`✅ 作詞に使うタイトル：<b style="color:#fff;">「${esc(own)}」</b>（このタイトルで歌詞とジャケットを作るよ）`
+         :'✏️ 上の欄に、作りたい曲のタイトルを書いてね。<b style="color:#fff;">書いたタイトルのとおりに作詞するよ。</b>')
+    :state.titleMode==='pick'
     ?`✅ 作詞に使うタイトル：<b style="color:#fff;">「${esc(getTitle())}」</b>（4番で変えられるよ）`
-    :'⚡を押すと、Claudeがヒット曲のタイトルの型に合わせてタイトルを決めるよ。<b style="color:#fff;">4番で候補を押すか自分で書くと、そのタイトルで作るよ。</b>';}
+    :'⚡を押すと、Claudeがヒット曲のタイトルの型に合わせてタイトルを決めるよ。<b style="color:#fff;">決めたいときは「✏️ 自分で指定する」を押して書いてね。</b>';}
 function renderKana(){renderChips('kanaChips',KANA_MODES,state.kana,k=>{state.kana=k;renderKana();touched();renderSungCheck();rebuild();
   if(k==='all'&&$('sung').value.trim())toast('「🔁 発音チェックをもう一度」を押すと、全部かなに直すよ');});}
 function renderStatus(){renderChips('statusChips',Object.fromEntries(Object.keys(STATUSES).map(k=>[k,true])),cur.status,k=>{cur.status=k;renderStatus();touched();saveSong({quiet:true});});}
@@ -459,16 +472,17 @@ function renderTitles(list,selected){
   cur.titleCandidates=list.slice();
   state.title=selected&&list.includes(selected)?selected:list[0];
   const box=$('titleChips');
-  box.innerHTML=list.map(t=>`<span class="chip${t===state.title?' on':''}" data-k="${esc(t)}">${esc(t)}</span>`).join('');
+  const own=$('customTitle').value.trim();
+  box.innerHTML=list.map(t=>`<span class="chip${t===state.title&&!own?' on':''}" data-k="${esc(t)}">${esc(t)}</span>`).join('');
   box.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
-    state.title=c.dataset.k;$('customTitle').value='';setTitleMode('pick');
+    state.title=c.dataset.k;setCustom('');setTitleMode('pick');
     box.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');touched();rebuild();
     toast('「'+state.title+'」で作詞するよ🎀');}));
 }
 function setTitle(t){
   t=String(t||'').trim();if(!t)return;
   const list=cur.titleCandidates.includes(t)?cur.titleCandidates:[t,...cur.titleCandidates].slice(0,11);
-  renderTitles(list,t);$('customTitle').value='';
+  renderTitles(list,t);setCustom('');
 }
 let titleCtl=null,titleTimer=null,titleSrc='';
 function keepTitle(){return $('customTitle').value.trim()?null:((state.titleMode==='pick'||$('orig').value.trim())?state.title:null);}
@@ -812,7 +826,7 @@ const SUNO_RULES=`【Sunoの弱点対策（追加ルール）】
 - 「は」を「わ」に変えるのは助詞だけ。語の途中の「は」（例：ほはば、はな、はじめて）は変えないこと。
 - 言葉のまとまり（文節）ごとに半角スペースで区切って書くこと（助詞を見分けやすくするため）。`;
 function titleRule(){
-  if(state.titleMode==='pick'||$('customTitle').value.trim()){
+  if(fixedTitle()){
     const t=getTitle();
     return `- 曲のタイトルは「${t}」で決まっています。変えないこと。このタイトルが歌詞全体の中心です。\n- タイトル「${t}」の意味やイメージから歌詞のテーマを決め、イントロからアウトロまで、すべてのセクションをタイトルにつながる内容にすること。\n- サビには、タイトル「${t}」の言葉をそのまま入れて歌うこと（表記用の歌詞にはタイトルをそのままの表記で入れる）。`;
   }
@@ -1094,7 +1108,7 @@ function touched(){cur.dirty=true;renderLibStat();
   if(cur.id&&canSave){clearTimeout(typingTimer);typingTimer=setTimeout(()=>saveSong({quiet:true}),3000);}}
 function songBody(){
   const now=Date.now();
-  return {kind:'song',app:'2026-11-01',title:getTitle()||'（タイトル未定）',theme:cur.theme||'',vocal:state.vocal,kana:state.kana,status:cur.status,
+  return {kind:'song',app:'2026-11-29',title:getTitle()||'（タイトル未定）',theme:cur.theme||'',vocal:state.vocal,kana:state.kana,status:cur.status,
     memo:$('memo').value,raw:getRaw().slice(0,6000),analysis:getAnalysis(),analysisFull:$('anaFull').value.slice(0,12000),
     sunoPlans:cur.plans.slice(0,3),sunoChosen:cur.chosen,sunoRaw:$('sunoRaw').value,
     lyricsOrig:$('orig').value,sungText:$('sung').value,changes:(cur.changes||[]).slice(-40),
@@ -1157,8 +1171,9 @@ async function openSong(id){
   lastStats=analyzeTitles();lastSig=lastStats?lastStats.titles.join('|'):'';
   if(lastStats)showReport(lastStats);else $('report').style.display='none';
   const cands=cur.titleCandidates.length?cur.titleCandidates:genTitles(lastStats||DEFAULT_SORT);
-  if(cands.includes(d.title)){renderTitles(cands,d.title);$('customTitle').value='';}
-  else{renderTitles(cands);$('customTitle').value=d.title&&d.title!=='（タイトル未定）'?d.title:'';}
+  if(cands.includes(d.title)){renderTitles(cands,d.title);setCustom('');}
+  else{renderTitles(cands);setCustom(d.title&&d.title!=='（タイトル未定）'?d.title:'');}
+  if($('customTitle').value.trim())setTitleMode('own');
   renderVocal();renderKana();renderStatus();renderPlans();renderVersions();renderChanges();
   $('flow').style.display='none';rebuild();renderSungCheck();renderLibStat();renderLibrary();
   toast('「'+(d.title||'曲')+'」を開いたよ📖');window.scrollTo({top:0,behavior:'smooth'});
@@ -1173,7 +1188,7 @@ async function deleteSong(id){
 $('newSong').addEventListener('click',async()=>{
   if(cur.dirty&&cur.id)await saveSong({quiet:true});
   stopTitles();cur=newSong();
-  ['raw','analysis','anaFull','sunoRaw','orig','sung','memo','customTitle','ngMemo'].forEach(id=>$(id).value='');
+  ['raw','analysis','anaFull','sunoRaw','orig','sung','memo','customTitle','ownTitle','ngMemo'].forEach(id=>$(id).value='');
   ['report','flow','anaFullBox','chg'].forEach(id=>$(id).style.display='none');
   $('clist').style.display='none';$('vsum').innerHTML='';lastStats=null;lastSig='';
   renderTitles(genTitles(DEFAULT_SORT));renderStatus();renderPlans();renderVersions();rebuild();renderLibStat();renderLibrary();
@@ -1414,6 +1429,7 @@ async function runAll(from){
 }
 $('runAll').addEventListener('click',()=>{
   if(!getRaw()){toast('先にビルボードのデータを貼ってね');return;}
+  if(state.titleMode==='own'&&!$('customTitle').value.trim()){toast('「✏️ 自分で指定する」の欄にタイトルを書いてね');$('ownTitle').focus();return;}
   if(MODE==='manual'){
     runLocalAnalysis(true);
     copyGuide(buildAllInOne(),'まとめプロンプトをコピーしたよ','① Geminiを開いて、貼り付けて送信\n② Geminiの答えを全部コピー\n③ すぐ下の「📥 Geminiの答え」に貼る → ぜんぶの欄に自動で入るよ');
@@ -1423,8 +1439,9 @@ $('runAll').addEventListener('click',()=>{
 });
 $('redoLyrics').addEventListener('click',()=>{
   if(!getTitle()){toast('先にタイトルを選んでね');return;}
-  if(MODE==='manual'){setTitleMode('pick');copyGuide(buildLyricsMarked(),'作詞のプロンプトをコピーしたよ','① Geminiに貼って送信\n② 答えを全部コピーして、1番の「📥 Geminiの答え」に貼ってね');return;}
-  setTitleMode('pick');runAll('lyrics');
+  const tm=$('customTitle').value.trim()?'own':'pick';
+  if(MODE==='manual'){setTitleMode(tm);copyGuide(buildLyricsMarked(),'作詞のプロンプトをコピーしたよ','① Geminiに貼って送信\n② 答えを全部コピーして、1番の「📥 Geminiの答え」に貼ってね');return;}
+  setTitleMode(tm);runAll('lyrics');
 });
 $('reVerify').addEventListener('click',()=>{
   if(!$('sung').value.trim()){toast('先に歌詞を入れてね');return;}
@@ -1464,7 +1481,7 @@ function applyMarked(o){
     return {type,style,note};}).filter(p=>p.style);
   if(plans.length){cur.plans=plans;cur.chosen=0;renderPlans();got.push('Suno'+plans.length+'案');}
   if(o['タイトル']){const t=o['タイトル'].split('\n')[0].replace(/^[「『"]|[」』"]$/g,'').trim();
-    if(t&&state.titleMode!=='pick'){setTitle(t);}if(t)got.push('タイトル');}
+    if(t&&!fixedTitle()){setTitle(t);}if(t)got.push('タイトル');}
   if(o['テーマ'])cur.theme=o['テーマ'].split('\n')[0].trim();
   let lyr=false;
   if(o['歌詞']){$('orig').value=o['歌詞'];lyr=true;got.push('歌詞');}
@@ -1546,7 +1563,14 @@ $('orig').addEventListener('paste',()=>setTimeout(()=>{
   if($('orig').value.trim()){$('sung').value=applyDictText(toSunoLyrics($('orig').value));cur.changes=[];
     addVersion('歌詞を貼り付け');afterLyricsChange();}
 },0));
-$('customTitle').addEventListener('input',()=>{if($('customTitle').value.trim()&&state.titleMode!=='pick')setTitleMode('pick');});
+function onCustomInput(from){
+  const v=$(from).value;$(from==='ownTitle'?'customTitle':'ownTitle').value=v;
+  if(v.trim()&&state.titleMode!=='own')setTitleMode('own');else updateTitleNow();
+  document.querySelectorAll('#titleChips .chip').forEach(x=>x.classList.toggle('on',!v.trim()&&x.dataset.k===state.title));
+  touched();rebuild();
+}
+$('customTitle').addEventListener('input',()=>onCustomInput('customTitle'));
+$('ownTitle').addEventListener('input',()=>onCustomInput('ownTitle'));
 $('sung').addEventListener('input',()=>{clearTimeout($('sung')._t);$('sung')._t=setTimeout(()=>{touched();rebuild();renderSungCheck();},400);});
 $('sung').addEventListener('paste',()=>setTimeout(()=>{addVersion('Suno用を貼り付け');afterLyricsChange();},0));
 ['raw','analysis','sunoRaw','orig','customTitle','memo'].forEach(id=>$(id).addEventListener('input',()=>{touched();rebuild();}));
