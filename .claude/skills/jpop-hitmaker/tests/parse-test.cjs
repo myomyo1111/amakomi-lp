@@ -1,0 +1,16 @@
+const fs=require('fs');
+const js=fs.readFileSync(process.argv[2],'utf8');
+const fn=js.match(/function parseEntries[\s\S]*?\n}\n/)[0];
+const parseEntries=new Function(fn+';return parseEntries;')();
+const raw=fs.readFileSync(process.argv[3],'utf8');
+const e=parseEntries(raw);
+const expectTop=['愛MUST BE','Yes! 東京','共犯','結び','はつ恋ONDO','恋の中央線','しわあわせ','EGO','好きすぎて滅!','Brand New',"It's Me",'咲き誇れ','ありふれた世界の果てに','爆裂愛してる','運命さがし','時空超えてユニバース','lulu.',"It's not a bad life",'夕星-ゆうづつ-','雲を抜け風下へ私だけ'];
+const expectArt=['櫻坂46','EBiDAN','Mrs.GREEN APPLE','Ayumu Imazu','iiONDO','MATSURI','Vaundy','Travis Japan','M!LK','Mrs.GREEN APPLE','ILLIT','YOASOBI','YAO','M!LK','マカロニえんぴつ','M!LK','Mrs.GREEN APPLE','BE:FIRST','RADWIMPS','ヨルシカ'];
+let ng=0;
+e.slice(0,20).forEach((x,i)=>{const ok=x.title===expectTop[i]&&x.artist===expectArt[i];if(!ok)ng++;console.log(`${ok?'OK':'NG'} ${String(i+1).padStart(2)}. ${x.title} ／ ${x.artist}`);});
+const rest=e.slice(20).map(x=>x.title);
+console.log('21位から下:',rest.join(' | '));
+const want=['ソレイユスマイル','マイオンリー','夜の踊り子','総意(ハート)So Free','Be The One','グッタイム','BPM','点描の唄','罪と罰と雨とキス'];
+const restOk=JSON.stringify(rest)===JSON.stringify(want);if(!restOk)ng++;
+console.log((restOk?'OK':'NG')+' 21位から下（feat.や括弧を外す・ポイント行なしの形）');
+console.log('結果:',ng?ng+'件NG':'全部OK');

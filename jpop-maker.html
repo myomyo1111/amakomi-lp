@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎵 J-POPヒットメーカー | あまかみこう</title>
+<meta name="description" content="Billboardのデータを貼ると、分析・Suno指示文・作詞・発音チェックと訂正・ジャケット指示文までを一気に作る、あまかみこう専用マシーン。">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&family=Noto+Sans+JP:wght@400;700;900&display=swap');
+:root{
+  --pink:#FF6B9D;--pink2:#FF4499;--pink-light:#FFB3D1;
+  --gold:#F5C842;--gold2:#FFE082;--gold-glow:rgba(245,200,66,.6);
+  --navy:#050510;--blue:#A8CCFF;--teal:#80FFD4;--purple:#B388FF;--ng:#FF5D73;--ok:#58E0A6;
+  --font:'M PLUS Rounded 1c','Noto Sans JP',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font);background:var(--navy);color:#fff;overflow-x:hidden;min-height:100vh;}
+.nebula{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(8px);animation:drift 22s ease-in-out infinite alternate;}
+.n1{width:600px;height:600px;top:-180px;left:-180px;background:radial-gradient(ellipse at center,rgba(100,20,150,.20),transparent 70%);}
+.n2{width:520px;height:400px;top:30vh;right:-150px;animation-delay:-8s;background:radial-gradient(ellipse at center,rgba(255,107,157,.14),transparent 70%);}
+.n3{width:680px;height:460px;bottom:6vh;left:-120px;animation-delay:-14s;background:radial-gradient(ellipse at center,rgba(50,80,200,.16),transparent 70%);}
+@keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(40px,-30px) scale(1.08);}}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.star{position:absolute;background:#fff;border-radius:50%;animation:tw 3s ease-in-out infinite;}
+@keyframes tw{0%,100%{opacity:.15;}50%{opacity:1;}}
+
+.wrap{position:relative;z-index:2;max-width:720px;margin:0 auto;padding:26px 16px 90px;}
+header{text-align:center;padding:12px 0 4px;}
+.badge{display:inline-block;font-size:.7rem;letter-spacing:.14em;font-weight:800;padding:6px 16px;border-radius:999px;color:var(--navy);background:linear-gradient(90deg,var(--gold2),var(--gold));box-shadow:0 0 20px var(--gold-glow);}
+h1{font-size:clamp(1.6rem,6.5vw,2.5rem);font-weight:900;margin:12px 0 4px;line-height:1.2;background:linear-gradient(90deg,var(--pink-light),#fff,var(--gold2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.lead{color:#cbd0ff;font-size:.88rem;line-height:1.7;}
+.ver{font-size:.72rem;color:#9aa0d0;margin-top:6px;}
+.chain{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;margin-top:16px;font-size:.73rem;}
+.chain .ci{padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#9aa0d0;font-weight:700;white-space:nowrap;}
+.chain .ci.on{background:rgba(88,224,166,.14);border-color:rgba(88,224,166,.45);color:var(--ok);}
+.chain .ci.bad{background:rgba(255,93,115,.14);border-color:rgba(255,93,115,.45);color:#ffb3bf;}
+.chain .ar{color:#555f8f;font-weight:900;}
+#offlineBar{display:none;margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.5);font-size:.84rem;line-height:1.75;color:#f6e8c0;text-align:left;}
+#offlineBar a{color:var(--pink-light);font-weight:800;}
+
+.step{background:linear-gradient(160deg,rgba(20,18,50,.92),rgba(10,10,30,.94));border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:20px;margin-top:16px;box-shadow:0 16px 46px rgba(0,0,0,.45);}
+.step h2{font-size:1rem;font-weight:900;margin-bottom:5px;display:flex;align-items:center;gap:9px;}
+.num{flex:0 0 auto;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;font-size:.8rem;font-weight:900;color:var(--navy);background:linear-gradient(90deg,var(--gold2),var(--gold));}
+.hint{font-size:.78rem;color:#9aa0d0;line-height:1.65;margin-bottom:12px;}
+.hint a{color:var(--pink-light);font-weight:700;}
+.hint b{color:#fff;}
+.s1{border-color:rgba(168,204,255,.3);} .s1 h2{color:var(--blue);}
+.s2{border-color:rgba(179,136,255,.35);} .s2 h2{color:var(--purple);}
+.s3{border-color:rgba(128,255,212,.3);} .s3 h2{color:var(--teal);}
+.s4{border-color:rgba(255,107,157,.3);} .s4 h2{color:var(--pink-light);}
+.s5{border-color:rgba(88,224,166,.45);background:linear-gradient(160deg,rgba(14,40,34,.8),rgba(10,10,30,.94));} .s5 h2{color:var(--ok);}
+.s7{border-color:rgba(245,200,66,.45);background:linear-gradient(160deg,rgba(45,35,20,.75),rgba(14,12,30,.94));} .s7 h2{color:var(--gold2);}
+.lib{border-color:rgba(245,200,66,.35);} .lib h2{color:var(--gold2);}
+
+textarea,input[type=text]{width:100%;font-family:var(--font);font-size:.88rem;line-height:1.6;color:#fff;background:rgba(5,5,16,.55);border:1.5px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;outline:none;resize:vertical;}
+textarea:focus,input:focus{border-color:var(--pink);}
+select{font-family:var(--font);font-size:.84rem;color:#fff;background:rgba(5,5,16,.7);border:1.5px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 10px;max-width:100%;}
+select option{background:#0F0F2D;}
+.ta-in{min-height:130px;} .ta-out{min-height:150px;background:rgba(5,5,16,.7);border-color:rgba(245,200,66,.25);}
+.ta-sung{min-height:260px;font-size:.95rem;line-height:1.8;background:rgba(5,16,12,.7);border-color:rgba(88,224,166,.45);}
+.btn{width:100%;font-family:var(--font);font-weight:800;cursor:pointer;border:none;border-radius:13px;padding:13px;font-size:.93rem;margin-top:10px;color:#fff;transition:.18s;}
+.btn:hover{transform:translateY(-2px);} .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+.btn.main{color:var(--navy);font-size:1.05rem;padding:17px;font-weight:900;background:linear-gradient(90deg,var(--gold2),var(--gold));box-shadow:0 10px 28px var(--gold-glow);}
+.btn.go2{color:var(--navy);font-size:.98rem;padding:14px;font-weight:900;background:linear-gradient(90deg,var(--pink-light),var(--pink));box-shadow:0 10px 26px rgba(255,107,157,.4);}
+.btn.fix{color:var(--navy);font-weight:900;background:linear-gradient(90deg,#b8fff0,var(--teal));box-shadow:0 8px 22px rgba(128,255,212,.3);}
+.btn.big{color:var(--navy);font-size:1.02rem;padding:16px;font-weight:900;background:linear-gradient(90deg,#a8ffd8,var(--ok));box-shadow:0 10px 26px rgba(88,224,166,.35);}
+.btn.cp{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);}
+.btn.cp:hover{border-color:var(--pink);}
+.btn.stop{background:rgba(255,93,115,.18);border:1.5px solid rgba(255,93,115,.5);color:#ffd4da;}
+.btn.sm{width:auto;padding:7px 12px;font-size:.78rem;margin-top:0;border-radius:10px;}
+.brow{display:flex;gap:8px;flex-wrap:wrap;} .brow .btn{flex:1;min-width:140px;}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{font-family:var(--font);font-size:.85rem;font-weight:700;cursor:pointer;padding:9px 15px;border-radius:999px;color:#dfe3ff;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.14);transition:.16s;user-select:none;}
+.chip:hover{border-color:var(--pink);color:#fff;}
+.chip.on{color:var(--navy);background:linear-gradient(90deg,var(--pink-light),var(--pink));border-color:transparent;box-shadow:0 0 14px rgba(255,107,157,.45);}
+.lb{font-size:.8rem;font-weight:800;color:var(--pink-light);margin:16px 0 8px;display:block;}
+.opt{font-size:.74rem;color:#9aa0d0;margin-top:6px;line-height:1.6;}
+
+/* 進み具合 */
+.flow{display:none;margin-top:14px;}
+.fr{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;margin-bottom:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);font-size:.84rem;}
+.fr .ic{flex:0 0 auto;width:20px;text-align:center;}
+.fr .bd{flex:1;min-width:0;}
+.fr .tt{font-weight:800;color:#fff;}
+.fr .ms{font-size:.75rem;color:#9aa0d0;margin-top:3px;white-space:pre-wrap;word-break:break-word;max-height:110px;overflow:auto;}
+.fr.wait{opacity:.5;}
+.fr.run{border-color:rgba(245,200,66,.5);background:rgba(245,200,66,.08);opacity:1;}
+.fr.done{border-color:rgba(88,224,166,.4);background:rgba(88,224,166,.07);}
+.fr.warn{border-color:rgba(245,200,66,.5);background:rgba(245,200,66,.07);}
+.fr.err{border-color:rgba(255,93,115,.5);background:rgba(255,93,115,.1);}
+.fr.skip{opacity:.55;}
+
+/* Suno 3案 */
+.plan{padding:13px;border-radius:14px;margin-top:10px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.12);}
+.plan.on{border-color:var(--teal);background:rgba(128,255,212,.06);}
+.plan .ph{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:900;color:var(--teal);margin-bottom:6px;}
+.plan .st{font-size:.84rem;line-height:1.6;color:#f2f4ff;background:rgba(5,5,16,.5);border-radius:10px;padding:10px;word-break:break-word;}
+.plan .nt{font-size:.75rem;color:#b9bee6;line-height:1.6;margin-top:6px;}
+
+.banner{text-align:center;font-size:clamp(1.3rem,5.5vw,1.9rem);font-weight:900;line-height:1.3;margin-top:12px;background:linear-gradient(90deg,var(--gold2),#fff,var(--pink-light));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.bnote{text-align:center;font-size:.75rem;color:#9aa0d0;margin-top:4px;}
+details{margin-top:14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03);}
+summary{cursor:pointer;font-size:.86rem;font-weight:800;color:var(--blue);}
+
+/* ライブラリ */
+.libstat{font-size:.8rem;line-height:1.6;color:#c9cef2;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;}
+.libstat b{color:#fff;}
+.liblist{margin-top:12px;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:8px;}
+.song{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);}
+.song.cur{border-color:rgba(245,200,66,.6);background:rgba(245,200,66,.08);}
+.song .info{flex:1;min-width:0;}
+.song .nm{font-weight:900;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.song .meta{font-size:.72rem;color:#9aa0d0;margin-top:2px;}
+.stt{display:inline-block;font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:6px;background:rgba(168,204,255,.14);color:var(--blue);}
+.stt.done{background:rgba(88,224,166,.16);color:var(--ok);}
+.stt.fixing{background:rgba(255,93,115,.16);color:#ffb3bf;}
+.stt.made{background:rgba(179,136,255,.16);color:#d6c2ff;}
+.empty{font-size:.8rem;color:#8089bb;text-align:center;padding:14px;}
+
+/* 発音チェック */
+.vsum{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.84rem;line-height:1.7;}
+.vsum.ok{background:rgba(88,224,166,.1);border:1px solid rgba(88,224,166,.4);color:#c5f6e2;}
+.vsum.bad{background:rgba(255,93,115,.1);border:1px solid rgba(255,93,115,.4);color:#ffd4da;}
+.vsum b{color:#fff;}
+.linelist{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.1);margin-top:12px;}
+.ltr{display:flex;align-items:center;gap:9px;padding:8px 11px;font-size:.88rem;border-bottom:1px solid rgba(255,255,255,.06);}
+.ltr:last-child{border-bottom:none;}
+.ltr .n2x{flex:0 0 24px;font-size:.7rem;color:#8089bb;font-weight:800;text-align:right;}
+.ltr .tx{flex:1;white-space:pre-wrap;word-break:break-word;}
+.ltr .why{display:block;font-size:.72rem;color:#ffb3bf;margin-top:2px;}
+.ltr .ct2{flex:0 0 auto;font-size:.74rem;font-weight:900;padding:3px 8px;border-radius:7px;}
+.ltr .ngw{flex:0 0 auto;display:flex;align-items:center;gap:3px;font-size:.68rem;color:#ffb3bf;cursor:pointer;}
+.ltr .ngw input{width:16px;height:16px;accent-color:#FF5D73;cursor:pointer;}
+.ltr.okl .ct2{color:var(--ok);background:rgba(88,224,166,.12);}
+.ltr.ngl{background:rgba(255,93,115,.08);} .ltr.ngl .ct2{color:#fff;background:var(--ng);}
+.ltr.tagl .tx{color:var(--gold2);font-weight:800;}
+.ltr.emp{opacity:.35;}
+.ltr.marked{outline:2px solid rgba(255,93,115,.6);outline-offset:-2px;}
+.chg{font-size:.76rem;color:#c9cef2;line-height:1.7;margin-top:10px;max-height:160px;overflow:auto;background:rgba(255,255,255,.03);border-radius:10px;padding:8px 10px;}
+.fixbox{margin-top:14px;padding:14px;border-radius:14px;background:rgba(128,255,212,.05);border:1px solid rgba(128,255,212,.25);}
+.fixbox .tt{font-size:.88rem;font-weight:900;color:var(--teal);margin-bottom:4px;}
+.dictrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.dictrow input{flex:1;min-width:110px;}
+.dictlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.dw{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;padding:5px 6px 5px 11px;border-radius:999px;background:rgba(168,204,255,.12);border:1px solid rgba(168,204,255,.3);}
+.dw button{border:none;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;width:20px;height:20px;cursor:pointer;font-size:.7rem;}
+
+footer{text-align:center;margin-top:32px;color:#7f86b5;font-size:.79rem;line-height:1.9;}
+footer a{color:var(--pink-light);text-decoration:none;font-weight:700;}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:linear-gradient(90deg,var(--pink),var(--pink2));color:#fff;font-weight:800;padding:12px 24px;border-radius:999px;box-shadow:0 10px 30px rgba(255,68,153,.5);opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:90vw;text-align:center;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="nebula n1"></div><div class="nebula n2"></div><div class="nebula n3"></div>
+<div class="stars" id="stars"></div>
+
+<div class="wrap">
+  <header>
+    <span class="badge">🎵 HIT MAKER</span>
+    <h1>J-POPヒットメーカー</h1>
+    <p class="lead">ビルボードのデータを貼ってボタンを押すと、<br><b>分析 → Suno指示文 → 作詞 → 発音チェックと訂正 → ジャケット</b>まで一気に作るよ🔗</p>
+    <div class="ver">バージョン 2026-11-01</div>
+    <div class="chain" id="chain"></div>
+    <div id="offlineBar"></div>
+  </header>
+
+  <!-- ライブラリ -->
+  <div class="step lib">
+    <h2>📚 保存した曲</h2>
+    <p class="hint">作った曲は自動で保存されるよ。開けば、あとから見返したり直したりできる。</p>
+    <div class="libstat" id="libStat">準備中…</div>
+    <div class="brow">
+      <button class="btn cp" id="newSong">＋ 新しい曲をはじめる</button>
+      <button class="btn cp" id="saveNow">💾 いま保存する</button>
+    </div>
+    <div class="liblist" id="libList"></div>
+  </div>
+
+  <!-- 1 -->
+  <div class="step s1">
+    <h2><span class="num">1</span>ビルボードのデータを貼る</h2>
+    <p class="hint"><a href="https://www.billboard-japan.com/charts/detail?a=hot100" target="_blank" rel="noopener">▶ Billboard Japan Hot 100 を開く</a><br>
+    画面をなぞってコピー → 下に貼り付け。順位やポイントが混ざったままでOK。<b>上位20曲</b>を自動で読み取るよ。</p>
+    <textarea class="ta-in" id="raw" placeholder="ここにBillboard Japan Hot 100の画面からコピーしたデータを貼り付け…"></textarea>
+    <div id="report" style="display:none;background:rgba(168,204,255,.08);border:1px solid rgba(168,204,255,.25);border-radius:14px;padding:13px;margin-top:12px;font-size:.82rem;line-height:1.8;color:#c9cef2;"></div>
+
+    <label class="lb">🎤 ボーカル（妙高さんの声）</label>
+    <div class="chips" id="vocalChips"></div>
+    <label class="lb">🎀 タイトル</label>
+    <div class="chips" id="titleModeChips"></div>
+    <div class="opt" id="titleNow"></div>
+    <label class="lb">🔤 Sunoに歌わせる書き方</label>
+    <div class="chips" id="kanaChips"></div>
+    <div class="opt">「おすすめ」は読み間違えやすい漢字だけかなにするよ。それでもSunoが言い間違えるときは「全部かな」がいちばん確実。</div>
+
+    <button class="btn main" id="runAll">⚡ 一気に作る（分析 → Suno → 作詞 → 発音チェック → ジャケット）</button>
+    <button class="btn stop" id="stopBtn" style="display:none;">■ 止める</button>
+    <div class="flow" id="flow"></div>
+    <div id="pasteBack" class="fixbox" style="display:none;">
+      <div class="tt">📥 Geminiの答えを、丸ごとここに貼る</div>
+      <p class="hint" style="margin-bottom:8px;">Geminiの答えを<b>全部コピーして貼るだけ</b>。分析・Suno3案・タイトル・歌詞・Suno用の歌詞を、それぞれの欄に自動で入れるよ。</p>
+      <textarea class="ta-in" id="gemAns" placeholder="Geminiの答えを全部コピーして、ここに貼り付け"></textarea>
+      <div id="gemRes"></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="step s2">
+    <h2><span class="num">2</span>分析の結果</h2>
+    <p class="hint">7曲以上に共通していた特徴。ここが<b>Suno指示文と歌詞の両方の土台</b>になるよ。手で書き換えてもOK。</p>
+    <textarea class="ta-in" id="analysis" placeholder="⚡を押すと自動で入るよ。"></textarea>
+    <details id="anaFullBox" style="display:none;">
+      <summary>📋 分析の表（曲ごとの全文）</summary>
+      <textarea class="ta-out" id="anaFull" readonly style="margin-top:10px;min-height:200px;"></textarea>
+    </details>
+  </div>
+
+  <!-- 3 -->
+  <div class="step s3">
+    <h2><span class="num">3</span>Suno指示文（3案）</h2>
+    <p class="hint">分析から作った英語のスタイル。<b>使う案を選んで</b>、Sunoの「Style of Music」に貼ってね（英語の部分だけコピーされるよ）。</p>
+    <div id="plans"></div>
+    <div id="sunoRawBox" style="display:none;">
+      <label class="lb">✏️ Suno指示文（手で貼るとき）</label>
+      <textarea class="ta-out" id="sunoRaw" placeholder="Geminiなどで作ったSuno指示文を貼るときはここ"></textarea>
+    </div>
+    <button class="btn go2" id="copyP2" style="display:none;">📋 Suno用プロンプトをコピー（Geminiに貼る）</button>
+  </div>
+
+  <!-- 4 -->
+  <div class="step s4">
+    <h2><span class="num">4</span>タイトル</h2>
+    <p class="hint">貼ったデータの<b>タイトルの型</b>から作った候補だよ。作詞のあとに変えたいときは、選んで「このタイトルで作詞し直す」を押してね。</p>
+    <div class="chips" id="titleChips"></div>
+    <button class="btn cp" id="reroll">🎲 候補を作り直す</button>
+    <input type="text" id="customTitle" placeholder="自分で書く場合はここに入力" style="margin-top:10px;">
+    <div class="banner" id="banner"></div>
+    <div class="bnote" id="bnote"></div>
+    <button class="btn go2" id="redoLyrics">✍️ このタイトルで作詞し直す（→ 発音チェックまで）</button>
+  </div>
+
+  <!-- 5 -->
+  <div class="step s5">
+    <h2><span class="num">5</span>Sunoに貼る歌詞（発音チェックずみ）</h2>
+    <p class="hint">これが<b>Sunoの歌詞欄に貼るもの</b>だよ。助詞は「わ・え・お」、読み間違えやすい漢字はかなにして、見出しは [Verse] などの英語タグにしてあるよ。</p>
+    <textarea class="ta-sung" id="sung" placeholder="⚡を押すと、発音チェックまで終わった歌詞がここに入るよ。"></textarea>
+    <button class="btn big" data-copy="sung">🎤 Sunoの歌詞欄に貼る用をコピー</button>
+    <div id="vsum"></div>
+    <div class="linelist" id="clist" style="display:none;"></div>
+    <div class="chg" id="chg" style="display:none;"></div>
+    <div class="brow">
+      <button class="btn cp" id="reVerify">🔁 発音チェックをもう一度（Claude）</button>
+      <button class="btn cp" id="fromOrig">↻ 表記用の歌詞からSuno用を作り直す</button>
+    </div>
+
+    <div class="fixbox">
+      <div class="tt">🔧 Sunoで聞いて言い間違えた行を直す</div>
+      <p class="hint" style="margin-bottom:8px;">上の一覧で、言い間違えた行の右の「NG」にチェック → どう間違えたかを書いて押してね。その行だけ直すよ。</p>
+      <textarea id="ngMemo" placeholder="どう間違えたか（任意）例：「わ」を「は」と歌った／「きょう」を「こんにち」と読んだ" style="min-height:70px;"></textarea>
+      <button class="btn fix" id="rewrite">✍️ チェックした行だけ直す</button>
+    </div>
+
+    <div class="fixbox">
+      <div class="tt">📖 読み方の辞書（一度登録すれば、次の曲からもずっと直る）</div>
+      <p class="hint" style="margin-bottom:8px;">Sunoがいつも間違える言葉を「この書き方 → こう歌わせる」で登録してね。Suno用の歌詞に自動で当てるよ。</p>
+      <div class="dictrow">
+        <input type="text" id="dictFrom" placeholder="この書き方（例：今日）">
+        <span style="color:#9aa0d0;">→</span>
+        <input type="text" id="dictTo" placeholder="こう歌わせる（例：きょう）">
+        <button class="btn fix sm" id="dictAdd">登録して直す</button>
+      </div>
+      <div class="dictlist" id="dictList"></div>
+      <div class="opt" id="dictNote"></div>
+    </div>
+
+    <details>
+      <summary>📝 表記用の歌詞（漢字入り・配信やSNSに載せる用）</summary>
+      <p class="hint" style="margin-top:10px;">歌詞を見せるときはこっち。自分で書いた歌詞や、ほかで作った歌詞を貼るときもここ（丸ごと貼れば、歌詞だけ取り出すよ）。</p>
+      <textarea class="ta-in" id="orig" style="min-height:200px;"></textarea>
+      <button class="btn cp" data-copy="orig">📋 表記用の歌詞をコピー</button>
+    </details>
+    <details>
+      <summary>🕘 歌詞の版（前の歌詞に戻せる）</summary>
+      <div class="brow" style="align-items:center;margin-top:10px;">
+        <select id="verSel" style="flex:1;min-width:200px;"></select>
+        <button class="btn cp sm" id="verRestore">↩ この版に戻す</button>
+      </div>
+      <textarea class="ta-out" id="verView" readonly style="min-height:110px;margin-top:8px;" placeholder="版を選ぶと、ここにSuno用の歌詞が出るよ"></textarea>
+    </details>
+  </div>
+
+  <!-- 6 -->
+  <div class="step s4">
+    <h2><span class="num">6</span>ジャケット指示文</h2>
+    <p class="hint">あまかみこうの<b>キャラクター設定が固定</b>で入ってるよ。タイトルと「作詞作曲歌：あまかみこう」も自動で入る。</p>
+    <textarea class="ta-out" id="jacketOut" readonly></textarea>
+    <button class="btn cp" data-copy="jacketOut">📋 ジャケット指示文をコピー</button>
+  </div>
+
+  <!-- 7 -->
+  <div class="step s7">
+    <h2><span class="num">7</span>完成パッケージ</h2>
+    <label class="lb" style="margin-top:4px;">この曲の状態</label>
+    <div class="chips" id="statusChips"></div>
+    <label class="lb">📝 Sunoメモ</label>
+    <textarea id="memo" placeholder="例：2回目のテイクが良かった／サビの「わ」がまだ変" style="min-height:70px;"></textarea>
+    <div id="pkgStatus" style="margin:14px 0 10px;"></div>
+    <textarea class="ta-out" id="pkg" readonly style="min-height:240px;"></textarea>
+    <button class="btn cp" data-copy="pkg">📋 全部まとめてコピー（控え用）</button>
+  </div>
+
+  <details id="manualBox" style="display:none;">
+    <summary>🛠 個別のプロンプト（くわしい人向け）</summary>
+    <p class="hint" style="margin-top:10px;">自動のClaudeは<b>Web検索ができない</b>から、知っている知識で分析するよ。Web検索で調べてほしいときは、下のプロンプトをGeminiなどに貼って、答えを2番に貼り戻してね。</p>
+    <label class="lb">① 分析プロンプト</label>
+    <textarea class="ta-out" id="out1" readonly></textarea>
+    <button class="btn cp" data-copy="out1">📋 コピー</button>
+    <label class="lb">② Suno指示文プロンプト</label>
+    <textarea class="ta-out" id="out2" readonly></textarea>
+    <button class="btn cp" data-copy="out2">📋 コピー</button>
+    <label class="lb">③ 作詞プロンプト</label>
+    <textarea class="ta-out" id="out3" readonly></textarea>
+    <button class="btn cp" data-copy="out3">📋 コピー</button>
+    <label class="lb">④ 発音チェックのプロンプト</label>
+    <textarea class="ta-out" id="out4" readonly></textarea>
+    <button class="btn cp" data-copy="out4">📋 コピー</button>
+  </details>
+
+  <footer>
+    妙高の名をもって生まれた、あまかみこう の制作マシーン 🌏<br>
+    <a href="https://claude.ai/artifact/Uz2ZnWynuJzkhQC68aN2rq" target="_blank" rel="noopener">▶ かんたん版</a> ・ <a href="index.html">← トップページ</a><br>
+    <span style="font-size:.72rem;opacity:.7;">※ 構造的特徴のみを扱い、既存曲の模倣はしません。Suno指示文に固有名詞は入りません。</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){let h='';for(let i=0;i<70;i++){const s=Math.random()*2+1;h+=`<span class="star" style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${s}px;height:${s}px;animation-delay:${Math.random()*3}s"></span>`;}document.getElementById('stars').innerHTML=h;})();
+
+/* ===== 道具 ===== */
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function fmtTime(ms){if(!ms)return '';const d=new Date(ms);
+  return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2400);}
+function copy(t,m){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(m)).catch(()=>fb(t,m));}else fb(t,m);}
+function fb(t,m){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(m);}catch(e){alert(t);}document.body.removeChild(a);}
+
+/* ===== 状態 ===== */
+const VOCALS={'女性':'female vocal','デュオ（男女）':'mixed male and female duet vocals'};
+const STATUSES={'下書き':'','Sunoで作った':'made','発音を直し中':'fixing','完成':'done'};
+const TITLE_MODES={'auto':'おまかせ','pick':'4番で選んだもの'};
+const KANA_MODES={'rec':'おすすめ（危ない漢字だけかな）','all':'全部かな（いちばん確実）'};
+let state={vocal:'女性',title:'',titleMode:'auto',kana:'rec'};
+let cur=newSong();
+function newSong(){return {id:null,createdAt:null,savedAt:null,dirty:false,status:'下書き',theme:'',
+  plans:[],chosen:0,titleCandidates:[],versions:[],changes:[]};}
+
+function renderChips(boxId,map,current,onPick){
+  const box=$(boxId);
+  box.innerHTML=Object.keys(map).map(k=>`<span class="chip${current===k?' on':''}" data-k="${esc(k)}">${esc(map[k]===true?k:(typeof map[k]==='string'&&boxId!=='vocalChips'?map[k]:k))}</span>`).join('');
+  box.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>onPick(c.dataset.k)));
+}
+function renderVocal(){renderChips('vocalChips',VOCALS,state.vocal,k=>{state.vocal=k;renderVocal();touched();rebuild();});}
+function setTitleMode(k){state.titleMode=k;renderTitleMode();}
+function renderTitleMode(){renderChips('titleModeChips',TITLE_MODES,state.titleMode,k=>{if(k==='auto')$('customTitle').value='';setTitleMode(k);rebuild();});updateTitleNow();}
+function updateTitleNow(){const n=$('titleNow');if(!n)return;
+  n.innerHTML=state.titleMode==='pick'
+    ?`✅ 作詞に使うタイトル：<b style="color:#fff;">「${esc(getTitle())}」</b>（4番で変えられるよ）`
+    :'⚡を押すと、Claudeがヒット曲のタイトルの型に合わせてタイトルを決めるよ。<b style="color:#fff;">4番で候補を押すか自分で書くと、そのタイトルで作るよ。</b>';}
+function renderKana(){renderChips('kanaChips',KANA_MODES,state.kana,k=>{state.kana=k;renderKana();touched();renderSungCheck();rebuild();
+  if(k==='all'&&$('sung').value.trim())toast('「🔁 発音チェックをもう一度」を押すと、全部かなに直すよ');});}
+function renderStatus(){renderChips('statusChips',Object.fromEntries(Object.keys(STATUSES).map(k=>[k,true])),cur.status,k=>{cur.status=k;renderStatus();touched();saveSong({quiet:true});});}
+
+/* ===== ビルボードの読み取り ===== */
+function parseEntries(raw){
+  const lines=String(raw||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
+  const isNum=l=>/^[\d,.\s%+\-↑↓→–—()（）位]+$/.test(l);
+  const META=/^(JAPAN|Billboard|HOT\s*100|前回|今回|順位|総合|ポイント|週|チャート|ダウンロード|ストリーミング|ラジオ|売上|集計|公開|NEW|RE-?ENTRY|再登場|初登場|詳細|購入|PageTop|動画|ルックアップ|カラオケ)/i;
+  const isMeta=l=>isNum(l)||META.test(l)||/^↑/.test(l)||/\d{4}\s*[\/年.]\s*\d{1,2}/.test(l);
+  const cleanT=l=>l.replace(/^\d+\s*[.、:：位]?\s+/,'').replace(/\s*[\(（][^()（）]*[\)）]\s*$/,'').replace(/\s+feat\..*$/i,'').trim();
+  const out=[];
+  if(lines.filter(l=>/^\d{1,3}$/.test(l)).length>=3){
+    // 順位などの数字の行 → 曲名 → アーティスト の形
+    let expect=0,e=null;
+    for(const l of lines){
+      if(isNum(l)){expect=1;continue;}
+      if(isMeta(l)){if(expect===2)expect=0;continue;}
+      if(expect===1){const t=cleanT(l);if(t&&t.length<=40){e={title:t,artist:''};out.push(e);expect=2;}else expect=0;}
+      else if(expect===2){if(e)e.artist=l;expect=0;}
+    }
+  }else{
+    // 1行に「順位 曲名 / アーティスト」の形
+    lines.forEach(l=>{
+      if(isMeta(l))return;
+      const body=l.replace(/^\d+\s*[.、:：位]?\s+/,'');
+      const parts=body.split(/\s*[\/／]\s*/);
+      const t=cleanT(parts[0]);
+      if(t.length>=1&&t.length<=40)out.push({title:t,artist:(parts[1]||'').replace(/[\d,\s]+$/,'').trim()});
+    });
+  }
+  return out;
+}
+function classify(t){
+  const kanji=/[一-鿿]/.test(t),kana=/[ぁ-ゖァ-ヺ]/.test(t),
+        latin=/[A-Za-z]/.test(t),sym=/[!?！？.。、,♪★☆♡〜~…+]/.test(t);
+  if(sym)return '記号入り';
+  if(latin&&!kanji&&!kana)return '英語';
+  if(latin&&(kanji||kana))return '和洋ミックス';
+  if(/^[ァ-ヺー]+$/.test(t))return 'カタカナ';
+  if(kanji&&!kana)return '漢字';
+  return 'かな混じり';
+}
+const BANK={
+ '英語':{a:['LAST','TRUE','NEON','OVER','NEVER','WILD','SILVER','GOLDEN','ENDLESS','MIDNIGHT','BRAND','PURE'],
+         b:['LIGHT','BLOOM','STOP','NORTH','CRY','DANCE','STORY','HEART','SKY','CALL','WAVE','DAWN']},
+ '漢字':{a:['無限','感謝','継続','革命','全身','永遠','疾風','満開','不滅','純情'],b:['航路','全霊','道中','回帰','旋律','讃歌','疾走','開花']},
+ 'カタカナ':{a:['ムゲン','アリガト','キセキ','ユメ','ヒカリ','ホシ','カゼ'],b:['ダイヤ','バース','マックス','スター','ネス','トピア']},
+ '記号入り':{a:['好きで満ちる','まだ、好き','ねえ、きこえる','やればできる','ありがとう','満ちてゆく'],b:['!','。','?','!!','…']},
+ '和洋ミックス':{a:['夜明けの','君との','涙の','無限の','満ちる','はじまりの'],b:['シグナル','インフィニティ','カウントダウン','プリズム','メロディ','リフレイン']},
+ 'かな混じり':{a:['満ちてゆく','まだ知らない','君に届け','ひかりの','ずっと'],b:['恋','うた','よる','きせき','あした']}
+};
+const DEFAULT_SORT={sorted:[['英語',5],['記号入り',2],['かな混じり',2],['漢字',1],['カタカナ',1]]};
+[['英語','a',['BLUE','FIRST','LITTLE','SWEET','BRIGHT','LONELY','HELLO','SECRET','DREAM','STARRY','MAGIC','LUCKY']],['英語','b',['SIGNAL','GARDEN','RAIN','RIDE','PARADE','SMILE','ROAD','MOON','PROMISE','FLAG','SEASON','TRIP']],
+ ['漢字','a',['花火','星屑','初恋','青春','月光','追憶','夏空','微熱','約束','未来'],],['漢字','b',['日和','前線','物語','模様','散歩','行進','航海','花道']],
+ ['カタカナ','a',['ハナ','ソラ','ミライ','ナミダ','アオ','ココロ'],],['カタカナ','b',['ライン','パレード','ドロップ','ステップ','リズム']],
+ ['記号入り','a',['ねえ、君','はじめまして','また明日','好きだよ','おかえり','行こうよ'],],['和洋ミックス','a',['夏色の','月夜の','約束の','放課後','秘密の','真夜中の'],],
+ ['和洋ミックス','b',['ダイアリー','パレード','ステップ','ガーデン','トリップ','ハーモニー']],['かな混じり','a',['会いたくて','ふたりの','さよならの','春を待つ','いつかの'],],
+ ['かな混じり','b',['ひかり','ゆびきり','まほう','はなび','うた']]].forEach(([k,ab,w])=>{BANK[k][ab]=BANK[k][ab].concat(w);});
+const mk=k=>pick(BANK[k].a)+(k==='英語'?' ':'')+pick(BANK[k].b);
+let lastStats=null,lastSig='';
+function analyzeTitles(){
+  const all=parseEntries($('raw').value);
+  const top=all.slice(0,20);
+  if(top.length<3)return null;
+  const titles=top.map(e=>e.title);
+  const counts={};titles.forEach(t=>{const k=classify(t);counts[k]=(counts[k]||0)+1;});
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  return {entries:top,all:all.length,titles,counts,sorted,n:top.length,top:sorted[0][0],
+    avg:Math.round(titles.reduce((a,t)=>a+t.length,0)/titles.length)};
+}
+function genTitles(st){
+  const used=new Set(pastTitles().map(normT));
+  const out=[];const ok=t=>!out.includes(t)&&!used.has(normT(t));
+  st.sorted.forEach(([k],i)=>{
+    if(!BANK[k])return;
+    const want=i===0?5:2,target=out.length+want;
+    for(let j=0;j<want*8&&out.length<target;j++){const t=mk(k);if(ok(t))out.push(t);}
+  });
+  for(let j=0;out.length<8&&j<400;j++){const t=mk(pick(Object.keys(BANK)));if(ok(t))out.push(t);}
+  return [...new Set(out)].slice(0,10);
+}
+function renderTitles(list,selected){
+  if(selected&&!list.includes(selected))list=[selected,...list].slice(0,11);
+  cur.titleCandidates=list.slice();
+  state.title=selected&&list.includes(selected)?selected:list[0];
+  const box=$('titleChips');
+  box.innerHTML=list.map(t=>`<span class="chip${t===state.title?' on':''}" data-k="${esc(t)}">${esc(t)}</span>`).join('');
+  box.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    state.title=c.dataset.k;$('customTitle').value='';setTitleMode('pick');
+    box.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');touched();rebuild();
+    toast('「'+state.title+'」で作詞するよ🎀');}));
+}
+function setTitle(t){
+  t=String(t||'').trim();if(!t)return;
+  const list=cur.titleCandidates.includes(t)?cur.titleCandidates:[t,...cur.titleCandidates].slice(0,11);
+  renderTitles(list,t);$('customTitle').value='';
+}
+let titleCtl=null,titleTimer=null,titleSrc='';
+function keepTitle(){return $('customTitle').value.trim()?null:((state.titleMode==='pick'||$('orig').value.trim())?state.title:null);}
+function buildTitleIdeas(){
+  return `以下は、いまのBillboard Japan Hot 100の上位20曲です。
+
+${topList()}
+
+この20曲のタイトルの傾向（文字数、型：英語・漢字・カタカナ・かな混じり・和洋ミックス・記号入り）を読み取り、同じ傾向で、オリジナル曲のタイトル候補を10個作ってください。
+- 上の曲名や、実在の曲名をそのまま使わない。まねしない。
+- 10個はそれぞれ違う言葉、違うイメージにする（季節、時間、気持ち、景色などをばらばらに散らす）。同じ言葉を2回使わない。
+- いちばん多い型を多めにする。固有名詞は入れない。${avoidRule()}
+
+JSONだけで答えてください。形：{"titles":["タイトル1","タイトル2"]}`;
+}
+async function claudeTitles(){
+  if(MODE!=='auto'||!SAMPLE||!topList())return false;
+  if(titleCtl)titleCtl.abort();const my=titleCtl=new AbortController();
+  $('bnote').textContent='💭 Claudeが今週のタイトルの型から、新しい候補を考えてるよ…';
+  try{
+    const res=await SAMPLE.json(buildTitleIdeas(),{signal:my.signal,cache:false});
+    if(my!==titleCtl)return false;
+    const used=new Set(pastTitles().map(normT).concat((lastStats?lastStats.titles:[]).map(normT)));
+    const list=[...new Set((res&&Array.isArray(res.titles)?res.titles:[]).map(t=>String(t||'').replace(/^[「『"]|[」』"]$/g,'').trim())
+      .filter(t=>t&&t.length<=30&&!used.has(normT(t))))].slice(0,10);
+    if(list.length<3){titleSrc='';rebuild();return false;}
+    titleSrc='claude';renderTitles(list,keepTitle());touched();rebuild();return true;
+  }catch(e){if(my===titleCtl){titleSrc='';rebuild();}return false;}
+  finally{if(my===titleCtl)titleCtl=null;}
+}
+function stopTitles(){clearTimeout(titleTimer);if(titleCtl)titleCtl.abort();titleCtl=null;titleSrc='';}
+function scheduleTitles(){clearTimeout(titleTimer);if(MODE==='auto')titleTimer=setTimeout(claudeTitles,800);}
+$('reroll').addEventListener('click',async()=>{
+  if(MODE==='auto'&&topList()){if(await claudeTitles()){toast('Claudeが新しい候補を作ったよ🎲');return;}}
+  titleSrc='';renderTitles(genTitles(lastStats||DEFAULT_SORT),keepTitle());touched();rebuild();toast('候補を作り直したよ🎲');});
+function pastTitles(){
+  const seen=new Set(),out=[];
+  libDocs.filter(d=>d&&d.kind==='song'&&d._id!==cur.id).forEach(d=>{const t=String(d.title||'').trim();
+    if(t&&t!=='（タイトル未定）'&&!seen.has(normT(t))){seen.add(normT(t));out.push(t);}});
+  return out.slice(0,40);
+}
+function avoidRule(){const p=pastTitles();
+  return p.length?`\n- 次のタイトルは、これまでに作った曲で使ったものです。同じタイトル、よく似たタイトル、同じ言葉を組み合わせたタイトルは使わないこと：${p.join('、')}`:'';}
+function getTitle(){const c=$('customTitle').value.trim();return c||state.title||'';}
+function getAnalysis(){return $('analysis').value.trim();}
+function getRaw(){return $('raw').value.trim();}
+
+function showReport(st){
+  const rep=$('report'),max=st.sorted[0][1];
+  rep.innerHTML=`<div style="font-size:1.02rem;font-weight:900;color:var(--blue);">📊 上位${st.n}曲を読み取ったよ${st.all>st.n?`（全${st.all}曲のうち）`:''}</div>`+
+    `<div style="margin:8px 0 6px;">タイトルの平均の長さ <b style="color:#fff;">${st.avg}文字</b>／いちばん多い型 <b style="color:#fff;">${esc(st.top)}</b></div>`+
+    st.sorted.map(([k,c])=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0;"><span style="flex:0 0 92px;font-size:.76rem;">${esc(k)}</span><span style="flex:1;height:9px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;"><span style="display:block;height:100%;width:${Math.round(c/max*100)}%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:99px;"></span></span><span style="font-size:.74rem;font-weight:800;">${c}曲</span></div>`).join('')+
+    `<details style="margin-top:8px;padding:8px 10px;"><summary style="font-size:.78rem;">読み取った曲を見る（まちがっていないか確認してね）</summary><div style="margin-top:6px;font-size:.76rem;line-height:1.7;">${st.entries.map((e,i)=>`${i+1}. ${esc(e.title)}${e.artist?' ／ '+esc(e.artist):''}`).join('<br>')}</div></details>`;
+  rep.style.display='block';
+}
+function runLocalAnalysis(force){
+  const st=analyzeTitles();
+  if(!st){$('report').style.display='none';return null;}
+  const sig=st.titles.join('|'),changed=sig!==lastSig;
+  if(!force&&!changed)return st;
+  lastStats=st;showReport(st);
+  // 候補を作り直すのはデータが変わったときだけ。選んだタイトルは残す
+  if(changed){lastSig=sig;titleSrc='';renderTitles(genTitles(st),state.titleMode==='pick'?state.title:null);scheduleTitles();}
+  rebuild();return st;
+}
+
+/* ===== 見出し・発音の変換 ===== */
+const TAGMAP=[
+ [/^(イントロ|intro)$/i,'Intro'],
+ [/^([aａＡ]\s*メロ|verse)$/i,'Verse'],
+ [/^([bｂＢ]\s*メロ|pre-?chorus)$/i,'Pre-Chorus'],
+ [/^(大サビ|ラスサビ|最後のサビ|final\s*chorus)$/i,'Final Chorus'],
+ [/^(落ちサビ|サビ|chorus)$/i,'Chorus'],
+ [/^([cdｃｄＣＤ]\s*メロ|bridge)$/i,'Bridge'],
+ [/^(間奏|interlude|instrumental)$/i,'Instrumental'],
+ [/^(アウトロ|outro)$/i,'Outro']
+];
+function tagName(line){
+  const t=String(line).trim();if(!t)return null;
+  const m=t.match(/^[\[【「（(]\s*(.+?)\s*[\]】」）)]$/);
+  const core=(m?m[1]:t).replace(/^[0-9０-９]+\s*番\s*/,'').replace(/\s*[（(]\s*[0-9０-９一二三]\s*番?\s*[）)]$/,'').replace(/\s*[0-9０-９]+$/,'').trim();
+  for(const [re,en] of TAGMAP)if(re.test(core))return en;
+  return null;
+}
+const isTag=t=>/^\s*[\[【]/.test(t)||tagName(t)!==null;
+const PART_EXCEPT=new Set(['いろは']);
+/* 表記用の歌詞 → Suno用（プログラムだけで変換。Claudeが使えないときの土台） */
+function toSunoLyrics(text){
+  const lines=String(text||'').replace(/\r/g,'').split('\n');let verse=0;
+  const out=lines.map(line=>{
+    const t=line.trim();if(!t)return '';
+    const tg=tagName(t);
+    if(tg){if(tg==='Verse'){verse++;return `[Verse ${verse}]`;}return `[${tg}]`;}
+    if(/^\[.*\]$/.test(t))return t;
+    return t.split(/([ 　]+)/).map(ch=>{
+      if(!ch||/^[ 　]+$/.test(ch))return ch;
+      const m=ch.match(/^(.*?)([はへを])([、。！？!?…ー〜~]*)$/);
+      if(m&&!PART_EXCEPT.has(m[1]+m[2])&&(m[1]===''||/[ぁ-ゖァ-ヺー一-鿿]$/.test(m[1])))
+        return m[1]+{'は':'わ','へ':'え','を':'お'}[m[2]]+m[3];
+      return ch.replace(/を/g,'お');
+    }).join('');
+  });
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+
+/* ===== 読み方の辞書 ===== */
+const BUILTIN_DICT=[['今日','きょう'],['明日','あした'],['昨日','きのう'],['一日','いちにち'],['一人','ひとり'],['二人','ふたり'],
+ ['一つ','ひとつ'],['二つ','ふたつ'],['上手','じょうず'],['下手','へた'],['大人','おとな'],['七月','しちがつ'],['故郷','ふるさと'],
+ ['今夜','こんや'],['今朝','けさ'],['一番','いちばん'],['何度','なんど'],['何回','なんかい'],['何処','どこ'],['何故','なぜ'],['一緒','いっしょ'],['素敵','すてき']];
+let userDict=[];
+function dictPairs(){const m=new Map();BUILTIN_DICT.forEach(([f,t])=>m.set(f,t));userDict.forEach(e=>{if(e&&e.from&&e.to&&!String(e.to).includes(e.from))m.set(e.from,e.to);});
+  return [...m.entries()].sort((a,b)=>b[0].length-a[0].length);}
+function applyDictLine(l){let r=String(l);for(const [f,t] of dictPairs()){if(f&&r.includes(f))r=r.split(f).join(t);}return r;}
+function applyDictText(text){return String(text||'').split('\n').map(l=>isTag(l.trim())?l:applyDictLine(l)).join('\n');}
+
+/* ===== 発音のチェック（プログラム） ===== */
+const SMALL=new Set([...'ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ']);
+function isKana(c){const x=c.codePointAt(0);return (x>=0x3041&&x<=0x3096)||(x>=0x30A1&&x<=0x30FA)||x===0x30FC;}
+function stripTag(l){return String(l).replace(/^\s*\[[^\]]*\]\s*/,'').replace(/^\s*【[^】]*】\s*/,'');}
+function mora(l){let m=0;for(const c of stripTag(l))if(isKana(c)&&!SMALL.has(c))m++;return m;}
+function lastKana(l){const a=[...stripTag(l).replace(/[、。・!?！？「」『』,.\s…ー~〜()（）]+$/,'')];
+  for(let i=a.length-1;i>=0;i--)if(isKana(a[i]))return a[i];return '';}
+function sungCount(text){return String(text||'').split('\n').filter(l=>l.trim()&&!isTag(l.trim())).length;}
+function lenInfo(n){return n<LEN_MIN?`<br>⚠️ <b>歌う行が ${n}行で短め</b>。3分半〜4分半にするには44〜60行が目安だよ。${MODE==='manual'?'':'4番の「このタイトルで作詞し直す」を押すと、長さを足して作り直すよ。'}`:'';}
+function verifySung(text){
+  const lines=String(text||'').replace(/\r/g,'').split('\n');
+  const probs=[];let sung=0,maxM=0,kanjiLines=0,prevN=false,prevI=-1;
+  const add=(i,msg,must)=>probs.push({line:i+1,msg,must:must!==false});
+  lines.forEach((line,i)=>{
+    const t=line.trim();
+    if(!t||isTag(t)){prevN=false;return;}
+    sung++;
+    const body=stripTag(t),m=mora(t),kj=(body.match(/[一-鿿々]/g)||[]);
+    if(m>maxM)maxM=m;
+    if(m>12)add(i,`${m}音（12音を超えてる）`);
+    if(/([ぁ-んァ-ヺ](?:[ゃゅょ]|[ャュョ])){3,}/.test(body))add(i,'拗音が3つ以上続いてる');
+    const n=lastKana(t)==='ん'||lastKana(t)==='ン';
+    if(n&&prevN)add(i,`「ん」で終わる行が続いてる（${prevI+1}行目と）`);
+    prevN=n;prevI=i;
+    if(/[0-9０-９]/.test(body))add(i,'数字がある（英語読みされやすい）');
+    if(/[A-Za-zＡ-Ｚａ-ｚ]/.test(body))add(i,'アルファベットがある');
+    if(/[()（）]/.test(body))add(i,'括弧がある（括弧の中はコーラスとして歌われる）');
+    if(/を/.test(body))add(i,'「を」が残ってる（「お」と書く）');
+    body.split(/[ 　]+/).forEach(ch=>{
+      const c=ch.replace(/[、。！？!?…ー〜~]+$/,'');
+      if(!c||PART_EXCEPT.has(c))return;
+      if(c==='は'||c==='へ'){add(i,`離れて書かれた助詞の「${c}」が残ってる（「${c==='は'?'わ':'え'}」と書く）`);return;}
+      if(/[ぁ-ゖァ-ヺ一-鿿]は$/.test(c))add(i,`「${c}」の「は」が残ってる（助詞なら「わ」）`);
+      if(/[ぁ-ゖァ-ヺ一-鿿]へ$/.test(c))add(i,`「${c}」の「へ」が残ってる（助詞なら「え」）`);
+    });
+    for(const [f] of dictPairs())if(f&&body.includes(f))add(i,`「${f}」は辞書でかなにする言葉`);
+    if(kj.length){kanjiLines++;if(state.kana==='all')add(i,`漢字が残ってる（${[...new Set(kj)].join('')}）`);}
+  });
+  return {probs,must:probs.filter(p=>p.must),sung,maxM,kanjiLines};
+}
+
+/* ===== タイトルが歌詞に入っているか ===== */
+const normT=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s!?。、・…,.'"「」『』~〜\-]/g,'');
+function titleCheck(){
+  const t=getTitle();if(!t||!$('orig').value.trim())return {ok:true,title:t};
+  return {ok:normT($('orig').value).includes(normT(t)),title:t};
+}
+
+/* ===== プロンプト ===== */
+function topList(){
+  const st=analyzeTitles();
+  if(st&&st.n>=10)return st.entries.map((e,i)=>`${i+1}. ${e.title}${e.artist?' / '+e.artist:''}`).join('\n');
+  return null;
+}
+function analysisBlock(){
+  const a=getAnalysis();
+  if(a)return `【いまのヒット曲に7曲以上で共通していた特徴（分析ずみ）】\n${a}`;
+  return `【いまのヒットチャート上位の楽曲リスト】\n${topList()||getRaw()||'（データ未入力）'}\n\n`+
+    `※この分析はまだ済んでいません。上の曲を調べ、テンポ、調性、主な楽器構成、タイトルの型、歌詞の主語について、`+
+    `7曲以上に共通する特徴をあなた自身がまず洗い出してください。そのうえで、その共通点を使って以下の作業を行ってください。`;
+}
+function buildP1(opts){
+  const auto=opts&&opts.auto;
+  const list=auto?topList():null;
+  const web=auto
+    ? 'あなた自身が知っている範囲で答えてください。確信が持てない項目は必ず「不明」と書き、推測で埋めないこと。'
+    : 'Web検索で調べてください。調べてもわからない項目は「不明」と書いてください。';
+  const input=list
+    ? `以下は、Billboard Japanトップ100の画面からコピーした生データから、上位20曲の曲名とアーティスト名を読み取ったものです。\n\n${list}`
+    : `以下はBillboard Japanトップ100の画面からそのままコピーした生データです。順位、ポイント、売上枚数などの数字は無視して、曲名、アーティスト名だけを20曲分読み取ってください。\n\n${getRaw()||'（ここにBillboard Japan Hot 100の生データを貼り付けてください）'}`;
+  return `あなたは日本の音楽ストリーミング市場を専門に分析するデータアナリストです。
+
+【前提と制約】
+私はAI作曲ツールで自分のオリジナル楽曲を作り、ストリーミング配信で収益化しています。既存の楽曲のメロディ、歌詞、音源を模倣する意図は一切ありません。
+分析の対象は著作権法で保護されない構造的特徴、テンポ、拍子、調性、楽曲構成の時間配分、タイトルの形式、歌詞の主語に限定してください。特定の楽曲を再現するための情報（コード進行の具体的な流れ、メロディの1節など）は出力しないでください。
+
+【入力データ】
+${input}
+
+【指示】
+上の20曲について、以下の6項目を1曲ずつ表にしてください。${web}
+1. 推定BPM
+2. 調号
+3. 調長（短調か長調か）
+4. 主な楽器構成を3個で（例：生バンド、打ち込み、ストリングス）
+5. タイトルの文字数とタイトルの型（例：名詞のみ、動詞＋名詞、英語混在、記号入り）
+6. 歌詞の主語（1人称、2人称への呼びかけ、主語なし）
+
+最後に上位20曲を横断して、7曲以上に共通していた特徴だけを箇条書きしてください。もし見つからない場合は3曲からなどに適宜修正していただいて構いません。各項目の末尾に「（○曲/20曲）」と実数を付けてください。`;
+}
+const MARK_ALL=`【答えの形】必ず次の見出しを、このとおりの書き方・この順番で使ってください。見出しの行には、ほかの文字を書かないでください。
+===分析の表===
+（20曲の表）
+===共通点===
+（7曲以上に共通していた特徴の箇条書き。各項目の末尾に（○曲/20曲））
+===SUNO1===
+傾向：（どういう傾向の曲かを、日本語の短い名前で。例：ゆったりピアノの切ないバラード）
+（英語のスタイルだけ。カンマ区切り）
+メモ：（採用した共通点と捨てた共通点を日本語で1行）
+===SUNO2===
+（同じ形）
+===SUNO3===
+（同じ形）
+===タイトル===
+（タイトルだけ）
+===テーマ===
+（テーマを1行）
+===歌詞===
+（表記用の歌詞。行頭に [イントロ] [Aメロ] [Bメロ] [サビ] [間奏] [Cメロ] [大サビ] [アウトロ] の見出し。歌う行は44〜60行）
+===SUNO用歌詞===
+（Sunoに歌わせる発音用の歌詞。見出しは英語のタグ）
+===おわり===`;
+const MARK_LYR=`【答えの形】必ず次の見出しを、このとおりの書き方・この順番で使ってください。見出しの行には、ほかの文字を書かないでください。
+===タイトル===
+（タイトルだけ）
+===テーマ===
+（テーマを1行）
+===歌詞===
+（表記用の歌詞。行頭に [イントロ] [Aメロ] [Bメロ] [サビ] [間奏] [Cメロ] [大サビ] [アウトロ] の見出し。歌う行は44〜60行）
+===SUNO用歌詞===
+（Sunoに歌わせる発音用の歌詞。見出しは英語のタグ）
+===おわり===`;
+const MARK_FIX=`答えは、必ず次の形で書いてください。見出しの行には、ほかの文字を書かないでください。説明はいりません。
+===歌詞===
+（直したあとの表記用の歌詞を、見出しの行も含めて全部）
+===SUNO用歌詞===
+（直したあとの発音用の歌詞を、見出しの行も含めて全部）
+===おわり===`;
+function sungRulesText(){return `- 助詞の「は」は「わ」、助詞の「へ」は「え」、助詞の「を」は「お」と書く。語の途中の「は」（ほはば、はな、はじめて、はれ）はそのまま。
+${kanaRule().replace(/sung/g,'Suno用歌詞')}
+- 英語の言葉（タイトルなど）はカタカナで書く（例：HELLO → ハロー）。数字はひらがなで書く。括弧は使わない。
+- 言葉のまとまりごとに半角スペースで区切る。1行12音以内（ひらがなで数えて）。拗音3連続、「ん」で終わる行の2行連続をしない。
+- 見出しは英語のタグにする：イントロ→[Intro]、Aメロ→[Verse 1]・[Verse 2]、Bメロ→[Pre-Chorus]、サビ→[Chorus]、大サビ→[Final Chorus]、Cメロ→[Bridge]、間奏→[Instrumental]、アウトロ→[Outro]`;}
+function lyricSteps(n){return `【作業${n}：タイトル】
+${titleRule()}
+
+【作業${n+1}：作詞】
+共通点、とくに歌詞の主語の傾向をそのまま踏まえて、日本語のオリジナル歌詞を作詞してください。テーマは、タイトルの意味を中心に、共通点の傾向（主語の置き方、感情の方向）に合わせてあなたが決めてください。
+- 「イントロ」「Aメロ」「Bメロ」「サビ」「間奏」「Cメロ」「大サビ」「アウトロ」の見出しを行頭につける。
+${LENGTH_RULE}
+- 主語は「君」への呼びかけにする。固有名詞、地名、商品名、人名、作品名を一切入れない。
+- 言葉のまとまりごとに半角スペースで区切る。
+${LYRIC_RULES}
+
+【作業${n+2}：Sunoに歌わせる発音用の歌詞】
+作業${n+1}の歌詞を、Sunoが読み間違えない発音用の書き方に書き直してください。Sunoは書いてある文字をそのまま読みます。行の数と順番は作業${n+1}と同じにすること。
+${sungRulesText()}
+
+【作業${n+3}：見直し】
+発音用の歌詞を1行ずつ見直し、助詞・読み方が2通りある漢字・数字・英字・括弧・12音・拗音・「ん」の問題が残っていたら直してから出してください。サビにタイトルの言葉が入っているかも確かめてください。`;}
+function inputBlock(){
+  const list=topList();
+  return list?`以下は、Billboard Japanトップ100の画面からコピーした生データから、上位20曲の曲名とアーティスト名を読み取ったものです。\n\n${list}`
+    :`以下はBillboard Japanトップ100の画面からそのままコピーした生データです。順位、ポイント、売上枚数などの数字は無視して、曲名、アーティスト名だけを20曲分読み取ってください。\n\n${getRaw()}`;
+}
+function buildAllInOne(){
+  return `あなたは、日本の音楽ストリーミング市場を専門に分析するデータアナリストであり、作詞家です。次の作業1〜6を上から順番に行い、1回の答えでまとめて出してください。
+
+【前提と制約】
+私はAI作曲ツールで自分のオリジナル楽曲を作り、ストリーミング配信で収益化しています。既存の楽曲のメロディ、歌詞、音源を模倣する意図は一切ありません。
+分析の対象は著作権法で保護されない構造的特徴、テンポ、拍子、調性、楽曲構成の時間配分、タイトルの形式、歌詞の主語に限定してください。特定の楽曲を再現するための情報（コード進行の具体的な流れ、メロディの1節など）は出力しないでください。
+
+【入力データ】
+${inputBlock()}
+
+【作業1：分析】
+上の20曲をWeb検索で調べて、以下の6項目を1曲ずつ表にしてください。調べてもわからない項目は「不明」と書いてください。
+1. 推定BPM　2. 調号　3. 調長（短調か長調か）　4. 主な楽器構成を3個で（例：生バンド、打ち込み、ストリングス）　5. タイトルの文字数とタイトルの型（例：名詞のみ、動詞＋名詞、英語混在、記号入り）　6. 歌詞の主語（1人称、2人称への呼びかけ、主語なし）
+そのあと上位20曲を横断して、7曲以上に共通していた特徴だけを箇条書きしてください。もし見つからない場合は3曲からなどに適宜修正して構いません。各項目の末尾に「（○曲/20曲）」と実数を付けてください。
+
+【作業2：Sunoのスタイル（3案）】
+作業1の共通点を元に、Sunoのスタイル欄にそのまま貼れる英語のプロンプトに変換してください。
+${P2_RULES()}
+
+${lyricSteps(3)}
+
+${MARK_ALL}`;
+}
+function buildLyricsMarked(){
+  return `以下の情報だけを前提に答えてください。前の会話の内容は参照しません。
+
+${analysisBlock()}
+
+次の作業を上から順番に行い、1回の答えでまとめて出してください。
+
+${lyricSteps(1)}
+
+${MARK_LYR}`;
+}
+const P2_RULES=()=>`【条件】
+- アーティスト名、楽曲名、レーベル名、バンド名を一切含めないこと。含めるとSuno側で弾かれるリスクがあります。
+- 「イン・ザ・スタイル・オブ・○○」「サウンズ・ライク」のように特定の誰かを指す表現を使わないこと。
+- 出力は英語のみ（各案に添える日本語1行だけは日本語）。
+- カンマ区切り。
+- 単語数120語以内。
+- BPMは数字で明記すること。
+- ヴォーカルの性別と質感を必ず1語入れること。ヴォーカルは「${VOCALS[state.vocal]}」で固定してください。
+- 3種類つくって、案を3つ出してください。3案は、それぞれ曲の傾向（テンポ感、音の中心、雰囲気）がはっきり違うようにすること。
+- 各案に、どういう傾向の曲かがひと目でわかる日本語の短い名前を付けること（20文字以内。テンポ感＋音の中心＋雰囲気。例：ゆったりピアノの切ないバラード）。
+- 各案に添えて、案ごとに日本語で1行、採用した共通点と捨てた共通点を書いてください。`;
+function buildP2(json){
+  return `以下の情報だけを前提に答えてください。前の会話の内容は参照しません。
+
+${analysisBlock()}
+
+この共通していた特徴を元に、スタイルのようにそのまま貼れる英語のプロンプトに変換してください。
+
+${P2_RULES()}`+(json?`
+
+JSONだけで答えてください。形：{"plans":[{"type":"どういう傾向の曲か（日本語の短い名前）","style":"英語のスタイル（カンマ区切り）","note":"採用した共通点／捨てた共通点（日本語1行）"},{...},{...}]}`:'');
+}
+const LEN_MIN=40;
+const LENGTH_RULE=`- 曲の長さは3分30秒〜4分30秒にする。短くしないこと。次の構成で、歌う行を合わせて44〜60行書く（見出しの行は数えない）。
+  イントロ（歌なし、または2行）→ Aメロ（4〜6行）→ Bメロ（2〜4行）→ サビ（4〜6行）→ 間奏（歌なし）→ Aメロ（2番・4〜6行）→ Bメロ（2〜4行）→ サビ（4〜6行）→ Cメロ（4行）→ 大サビ（6〜8行）→ アウトロ（2〜4行）
+- 見出しは「Aメロ」「サビ」のように番号や「2番」を付けずに書く。2番のAメロ・Bメロは1番と違う言葉にする。サビはくり返してよいが、大サビは言葉を少し変えて盛り上げる。`;
+const LYRIC_RULES=`【日本語をAIに歌わせるときの必須ルール】※以下は音が崩れるので使わないこと
+- 拗音（きゃ、きゅ、ちょ など）が3つ以上連続する箇所
+- 「ん」で終わる語が2行連続する箇所
+- アラビア数字「1」ではなくひらがなで「ひとつ」と書く
+- アルファベットの略号（AI、DXなど）はカタカナにすること
+- 1行が12音を超えること
+- 同じひらがなでも発音が違うひらがながあります。は、わ、や、他にもへ、え、これらも「は」として発音させたい場合「わおん」の「わ」に変換するなど考慮を加えること`;
+const SUNO_RULES=`【Sunoの弱点対策（追加ルール）】
+- 読み方が2通り以上ある漢字（例：今日、方、行った、七月、故郷、明日）は、ひらがなかカタカナで書くこと。
+- 括弧で読みを書かないこと（例：「辛(つら)い」は不可。括弧の中はコーラスとして歌われてしまう）。
+- 「は」を「わ」に変えるのは助詞だけ。語の途中の「は」（例：ほはば、はな、はじめて）は変えないこと。
+- 言葉のまとまり（文節）ごとに半角スペースで区切って書くこと（助詞を見分けやすくするため）。`;
+function titleRule(){
+  if(state.titleMode==='pick'||$('customTitle').value.trim()){
+    const t=getTitle();
+    return `- 曲のタイトルは「${t}」で決まっています。変えないこと。このタイトルが歌詞全体の中心です。\n- タイトル「${t}」の意味やイメージから歌詞のテーマを決め、イントロからアウトロまで、すべてのセクションをタイトルにつながる内容にすること。\n- サビには、タイトル「${t}」の言葉をそのまま入れて歌うこと（表記用の歌詞にはタイトルをそのままの表記で入れる）。`;
+  }
+  const c=cur.titleCandidates.slice(0,10).join('、');
+  return `- まず曲のタイトルを決めること。いまのヒット曲のタイトルの型（いちばん多い型：${lastStats?lastStats.top:'英語'}、平均${lastStats?lastStats.avg:7}文字）に合わせ、同じ型で新しく作ること。参考の候補（気に入ればそのまま使ってもよい）：${c}${avoidRule()}\n- 実在の曲名（上のヒット曲の曲名も）をそのまま使わないこと。\n- 決めたタイトルが歌詞全体の中心。タイトルの意味やイメージからテーマを決め、すべてのセクションをタイトルにつながる内容にすること。\n- サビには、タイトルの言葉をそのまま入れて歌うこと（表記用の歌詞にはタイトルをそのままの表記で入れる）。`;
+}
+function kanaRule(){
+  return state.kana==='all'
+    ? '- sung では漢字を一文字も使わず、すべてひらがなで書く（外来語はカタカナ）。'
+    : '- sung では、読み方が2通り以上ある漢字（例：今日、明日、方、行った、七月、故郷、上手、一日、人、時、風、空、生、間、後）、数字、アルファベットを必ずひらがな・カタカナにする。読み方が一つに決まる漢字だけ残してよい。迷ったらひらがなにする。';
+}
+function buildP3(json){
+  const head=`以下の情報だけを前提に答えてください。前の会話の内容は参照しません。
+
+${analysisBlock()}
+
+上の「共通していた特徴」、とくに【歌詞の主語の傾向】をそのまま踏まえて、日本語のオリジナル歌詞を作詞してください。
+テーマは私が指定しません。タイトルの意味を中心に、上の傾向（主語の置き方、感情の方向）に合わせてあなたが決めてください。`;
+  if(!json)return head+`決めたテーマを最初に1行で書いてから作詞に入ってください。
+
+【形式】
+- 「イントロ」「Aメロ」「Bメロ」「サビ」「間奏」「Cメロ」「大サビ」「アウトロ」のタグを、そのまま行頭につけて出力。
+${LENGTH_RULE}
+
+【内容】
+${titleRule()}
+- 主語は「君」への呼びかけにすること。
+- 固有名詞、地名、商品名、人名、作品名を一切入れないこと。
+
+${LYRIC_RULES}
+- すべてひらがなのバージョンでも出すこと（これは別枠で構いません）
+- 出力の最後に全行の音数を数え、12音を超えた行があれば行番号と音数を確実なものにすること
+
+${SUNO_RULES}`;
+  return head+`
+
+【形式】
+- 「イントロ」「Aメロ」「Bメロ」「サビ」「間奏」「Cメロ」「大サビ」「アウトロ」のセクションに分ける。
+${LENGTH_RULE}
+
+【内容】
+${titleRule()}
+- 主語は「君」への呼びかけにすること。
+- 固有名詞、地名、商品名、人名、作品名を一切入れないこと。
+
+${LYRIC_RULES}
+
+【各行を2通りで書く】
+- text：歌詞として見せる表記（漢字かな交じり）。言葉のまとまりごとに半角スペースで区切る。
+- sung：AI作曲ツールSunoに歌わせる発音用の表記。Sunoは書いてある文字をそのまま読むので、次のとおりに書く。
+  - 助詞の「は」は「わ」、助詞の「へ」は「え」、助詞の「を」は「お」と書く。語の途中の「は」（ほはば、はな、はじめて、はれ）はそのまま。
+  ${kanaRule()}
+  - 英語の言葉（タイトルなど）はカタカナで書く（例：HELLO → ハロー）。
+  - 括弧は使わない。言葉のまとまりごとに半角スペースで区切る。
+  - 1行12音以内（ひらがなで数えて）。拗音3連続、「ん」で終わる行の2行連続をしない。
+- ひらがな版の別枠と音数の数え上げは、sung とアプリの自動チェックで行うので、JSONの外に何も書かないこと。
+
+JSONだけで答えてください。形：
+{"title":"タイトル","theme":"テーマ（1行）","lines":[{"tag":"イントロ"},{"tag":"Aメロ"},{"text":"君は そばに いるよ","sung":"きみわ そばに いるよ"}]}`;
+}
+function numbered(text){return String(text||'').split('\n').map((l,i)=>`${i+1}: ${l}`).join('\n');}
+function buildVerify(json,must){
+  const mustTxt=(must&&must.length)?`\n【かならず直す行（機械のチェックで見つかった問題）】\n${must.map(p=>`${p.line?p.line+'行目':'全体'}：${p.msg}`).join('\n')}\n`:'';
+  return `以下は、AI作曲ツールSunoに日本語で歌わせるための発音用の歌詞です。Sunoは書いてある文字をそのまま読むので、言い間違え・読み間違えが起きない書き方になっているか、1行ずつ校正してください。
+
+【チェックすること】
+1. 助詞の「は・へ・を」が、発音どおり「わ・え・お」になっているか。語の途中の「は」（ほはば、はな、はじめて、はれ）は「は」のまま。
+2. 読み方が2通り以上ある漢字が残っていないか（例：今日、明日、方、行った、七月、故郷、上手、一日、人、時、風、空、生、間、後）。
+${state.kana==='all'?'3. 漢字が1文字でも残っていないか（すべてひらがな・カタカナにする）。':'3. 迷う漢字はひらがなにする。'}
+4. 数字・アルファベット・括弧が残っていないか。
+5. 1行12音以内か。拗音が3つ以上続いていないか。「ん」で終わる行が2行続いていないか。
+6. Sunoが言いにくい・聞き取りにくい並び（同じ音の連続、早口になる詰め込み）がないか。
+7. [Verse 1] などの見出しの行は変えないこと。
+${mustTxt}
+直すときは、意味・雰囲気・韻・音数をできるだけ保ち、表記用の歌詞と同じ意味になるようにしてください。
+
+【表記用の歌詞（参考・行番号つき）】
+${numbered($('orig').value)}
+
+【発音用の歌詞（これを校正する・行番号つき）】
+${numbered($('sung').value)}
+`+(json
+  ?`\nJSONだけで答えてください。直す行だけを返します。形：{"fixes":[{"line":3,"sung":"直した発音用の行","text":"その行の表記用（言葉を変えたときは必ず）","reason":"今日→きょう など短く"}]}\n問題がなければ {"fixes":[]}`
+  :'\n'+MARK_FIX);
+}
+function buildRewrite(json,idx,memo){
+  return `以下は、AI作曲ツールSunoに日本語で歌わせる発音用の歌詞です。指定した行は、Sunoで歌わせたら言い間違えが起きました。その行だけを直してください。ほかの行は変えないでください。
+
+【言い間違えの内容（メモ）】
+${memo||'（メモなし。Sunoが言い間違えやすい書き方を自分で見つけて直してください）'}
+
+【直すときのルール】
+- 助詞は発音どおり（は→わ、へ→え、を→お）。語の途中の「は」は変えない。
+- ${state.kana==='all'?'漢字は使わず、すべてひらがな・カタカナで書く。':'読み方が2通り以上ある漢字はひらがなかカタカナにする。'}
+- 数字・アルファベット・括弧を使わない。言葉のまとまりごとに半角スペースで区切る。
+- 1行12音以内。拗音を3つ以上続けない。「ん」で終わる行を2行続けない。
+- 同じ言い間違えが起きないよう、言い方そのものを変えてもよい。意味・雰囲気・韻・前後とのつながり・音数はできるだけ保つ。
+
+【タイトル】${getTitle()}
+
+【表記用の歌詞（参考・行番号つき）】
+${numbered($('orig').value)}
+
+【発音用の歌詞（行番号つき）】
+${numbered($('sung').value)}
+
+【直す行】${idx.map(i=>i+1).join('、')}行目
+`+(json?`\nJSONだけで答えてください。形：{"lines":[{"line":3,"sung":"直した発音用の行","text":"その行の表記用（漢字かな交じり）"}]}`
+       :'\nほかの行はそのままにして、'+MARK_FIX);
+}
+function buildP4(){
+  return `J-POPシングルのジャケット、正方形（1:1）、高解像度、プロのアルバムアート品質。
+
+【キャラクター設定（固定・絶対に変更しない）】
+主役は「あまかみこう」。以下の特徴を必ずすべて描くこと。
+・腰まで届く、とても長くボリュームのある淡いピンク色の髪。繊細な毛流れとつやのあるハイライト。
+・★紫〜マゼンタ色のフチの、少しキャットアイ型のメガネを必ずかけている★（トレードマーク。絶対に省略しない）
+・メガネのレンズ越しにはっきり見える、澄んだ明るいブルーの瞳。
+・やわらかく微笑む、やさしく華やかな表情。
+・ゴールドとアンバー（琥珀色）のしずく型のイヤリングとネックレス。髪に花の飾り。
+・ピンク〜マゼンタのきらめくドレス。クリスタルや宝石の装飾、透明感のあるフリル。
+
+【画風】
+日本のアニメ風だが半実写寄りの、非常に精細でつやのあるイラスト。肌と髪に強い光沢。
+金色の光の筋がリボンのように渦を巻き、花びらと光の粒子が舞う。全体に強いきらめきとグロー。
+${cur.theme?`\n【曲の雰囲気】\nこの曲のテーマは「${cur.theme}」。背景の光や色合いで、このテーマの気持ちを表現すること。\n`:''}
+【構図】
+人物はバストアップで中央やや上に配置し、顔とメガネがはっきり見えるようにする。
+画面の下部3分の1はタイトル用の余白にする。
+
+【文字】
+画面下部中央に、曲タイトル「${getTitle()}」を大きく配置。
+ゴールドの太い縁取り＋ピンクからオレンジへのグラデーション、強い発光とツヤのある装飾的な日本語ロゴ文字。まわりに桜や花のモチーフ。
+そのすぐ下に小さく「作詞作曲歌：あまかみこう」。左右に小さな花の飾り。
+日本語の文字は正確に、美しく、読みやすく描画すること。`;
+}
+
+/* ===== Suno 3案 ===== */
+function chosenStyle(){
+  const p=cur.plans[cur.chosen];
+  return p?p.style:$('sunoRaw').value.trim();
+}
+function planLabel(p){
+  if(p&&p.type)return p.type;
+  const st=String(p&&p.style||''),bpm=st.match(/(\d{2,3})\s*BPM/i);
+  return `（名前なし）${bpm?'BPM '+bpm[1]+'・':''}${st.split(',').slice(0,2).map(x=>x.trim()).join('・')}`;
+}
+function renderPlans(){
+  const box=$('plans');
+  if(!cur.plans.length){box.innerHTML='';$('sunoRawBox').style.display=(MODE==='manual'||$('sunoRaw').value.trim())?'block':'none';return;}
+  $('sunoRawBox').style.display='none';
+  box.innerHTML=`<div id="planSum" style="padding:13px;border-radius:14px;margin-top:10px;border:1.5px solid rgba(245,200,66,.45);background:rgba(245,200,66,.07);"><div style="font-size:.82rem;font-weight:900;color:var(--gold2);margin-bottom:6px;">🎧 3つの案は、こんな傾向の曲だよ</div>`+
+    cur.plans.map((p,i)=>`<div style="font-size:.88rem;line-height:1.8;"><b style="color:#fff;">${i+1}案</b>　${esc(planLabel(p))}${i===cur.chosen?' <span style="color:var(--teal);font-size:.75rem;">← 使う案</span>':''}</div>`).join('')+`</div>`+
+    cur.plans.map((p,i)=>`<div class="plan${i===cur.chosen?' on':''}">
+    <div class="ph">${i+1}案　${esc(planLabel(p))}${i===cur.chosen?'（使う案）':''}<span style="margin-left:auto;font-size:.7rem;color:#9aa0d0;">${p.style.split(/[\s,]+/).filter(Boolean).length}語</span></div>
+    <div class="st">${esc(p.style)}</div>
+    ${p.note?`<div class="nt">💬 ${esc(p.note)}</div>`:''}
+    <div class="brow" style="margin-top:8px;">
+      <button class="btn cp sm" data-plancopy="${i}">📋 この案をコピー</button>
+      ${i===cur.chosen?'':`<button class="btn cp sm" data-planuse="${i}">これを使う</button>`}
+    </div></div>`).join('');
+  box.querySelectorAll('[data-plancopy]').forEach(b=>b.addEventListener('click',()=>copy(cur.plans[+b.dataset.plancopy].style,'Sunoのスタイルをコピーしたよ✨')));
+  box.querySelectorAll('[data-planuse]').forEach(b=>b.addEventListener('click',()=>{cur.chosen=+b.dataset.planuse;renderPlans();touched();rebuild();}));
+}
+
+/* ===== 画面の更新 ===== */
+function renderSungCheck(){
+  const text=$('sung').value;
+  if(!text.trim()){$('vsum').innerHTML='';$('clist').style.display='none';return null;}
+  const v=verifySung(text);
+  const marked=new Set([...document.querySelectorAll('.ngbox:checked')].map(b=>+b.dataset.line));
+  const byLine={};v.probs.forEach(p=>{(byLine[p.line]=byLine[p.line]||[]).push(p);});
+  const lines=text.replace(/\r/g,'').split('\n');
+  $('clist').innerHTML=lines.map((line,i)=>{
+    const t=line.trim();
+    if(!t)return `<div class="ltr emp"><span class="n2x">${i+1}</span><span class="tx">&nbsp;</span></div>`;
+    if(isTag(t))return `<div class="ltr tagl"><span class="n2x">${i+1}</span><span class="tx">${esc(line)}</span><span class="ct2">見出し</span></div>`;
+    const ps=byLine[i+1]||[],bad=ps.some(p=>p.must),m=mora(line),kj=/[一-鿿]/.test(line),mk=marked.has(i);
+    return `<div class="ltr ${bad?'ngl':'okl'}${mk?' marked':''}"><span class="n2x">${i+1}</span><span class="tx">${esc(line)}${ps.length?`<span class="why">${ps.map(p=>esc(p.msg)).join('／')}</span>`:''}</span>`+
+      `<span class="ct2">${m}音${kj?'⚠︎':''}</span><label class="ngw" title="Sunoで言い間違えた"><input type="checkbox" class="ngbox" data-line="${i}"${mk?' checked':''}>NG</label></div>`;
+  }).join('');
+  $('clist').style.display='block';
+  $('clist').querySelectorAll('.ngbox').forEach(b=>b.addEventListener('change',()=>b.closest('.ltr').classList.toggle('marked',b.checked)));
+  const kInfo=state.kana==='rec'&&v.kanjiLines?`<br>ℹ️ 漢字が残っている行が ${v.kanjiLines}行（⚠︎）。Sunoが読み間違えたら、その言葉を辞書に登録するか「全部かな」にしてね。`:'';
+  const tc=titleCheck();
+  const fixHow=MODE==='manual'?'5番の「📋 発音を直すプロンプトをコピー」でGeminiに直してもらってね':'「🔁 発音チェックをもう一度」を押すと直すよ';
+  const tInfo=tc.ok?'':`<br>❌ <b>タイトル「${esc(tc.title)}」が歌詞に入ってないよ。</b>${MODE==='manual'?'':'サビにタイトルを入れて直すよ。'}`;
+  const lInfo=lenInfo(v.sung);
+  if(!tc.ok&&!v.must.length){$('vsum').innerHTML=`<div class="vsum bad">❌ <b>直す所が1か所あるよ</b>${tInfo}<br>${fixHow}。${lInfo}${kInfo}</div>`;return v;}
+  $('vsum').innerHTML=v.must.length
+    ?`<div class="vsum bad">❌ <b>まだ直す所が ${v.must.length}か所あるよ</b>（赤い行）。${fixHow}。${tInfo}${lInfo}${kInfo}</div>`
+    :`<div class="vsum ok">✅ <b>発音チェックOK</b>：歌う行 ${v.sung}行・いちばん長い行 ${v.maxM}音。助詞・数字・英字・括弧・12音・拗音・「ん」すべて問題なし。${lInfo}${kInfo}</div>`;
+  return v;
+}
+function renderChanges(){
+  const ch=cur.changes||[];
+  if(!ch.length){$('chg').style.display='none';return;}
+  $('chg').innerHTML='<b style="color:#fff;">🔧 校正で直したところ</b><br>'+ch.slice(-40).map(c=>`${c.line}行目：「${esc(c.from)}」→「${esc(c.to)}」${c.reason?`（${esc(c.reason)}）`:''}`).join('<br>');
+  $('chg').style.display='block';
+}
+function buildPkg(){
+  return `════════════════════
+♪ ${getTitle()||'（タイトル未定）'}
+作詞作曲歌：あまかみこう
+状態：${cur.status}${cur.theme?'\nテーマ：'+cur.theme:''}
+════════════════════
+
+【1. Sunoのスタイル欄に貼る】${cur.plans[cur.chosen]?`（${cur.chosen+1}案　${planLabel(cur.plans[cur.chosen])}）`:''}
+${chosenStyle()||'※まだ未入力'}${cur.plans.length>1?'\n\n（3案の傾向）\n'+cur.plans.map((p,i)=>`${i+1}案　${planLabel(p)}`).join('\n'):''}
+
+【2. Sunoの歌詞欄に貼る】
+${$('sung').value.trim()||'※まだ未入力'}
+
+【3. 歌詞（表記用・配信やSNSに載せる用）】
+${$('orig').value.trim()||'※未入力'}
+
+【4. ジャケット指示文（画像生成へ）】
+${buildP4()}
+
+【5. Sunoメモ】
+${$('memo').value.trim()||'※なし'}
+
+【参考：元にした分析】
+${getAnalysis()||'※未入力'}`;
+}
+function rebuild(){
+  $('out1').value=buildP1();
+  $('out2').value=buildP2(false);
+  $('out3').value=buildP3(false);
+  $('out4').value=buildVerify(false);
+  $('jacketOut').value=buildP4();
+  $('pkg').value=buildPkg();
+  $('banner').textContent=getTitle()?('♪ '+getTitle()):'';
+  updateTitleNow();
+  if(!titleCtl)$('bnote').textContent=(lastStats&&lastStats.n)
+    ?(titleSrc==='claude'?`💭 Claudeが今週のタイトルの型（いちばん多い型「${lastStats.top}」・平均${lastStats.avg}文字）から考えた新しい候補。これまでの曲と同じタイトルは出さないよ`
+      :`いちばん多い型「${lastStats.top}」・平均${lastStats.avg}文字 をもとにした候補`)
+    :'ビルボードのデータを貼ると、その型に合わせて候補を作り直すよ';
+  updateChain();
+}
+function updateChain(){
+  const sungOk=$('sung').value.trim()?verifySung($('sung').value).must.length===0:null;
+  const items=[['データ',!!getRaw()],['分析',!!getAnalysis()],['Suno',!!chosenStyle()],['タイトル',!!getTitle()],['作詞',!!$('sung').value.trim()]];
+  $('chain').innerHTML=items.map(([n,ok])=>`<span class="ci ${ok?'on':''}">${ok?'✅':'⬜'} ${n}</span>`).join('<span class="ar">→</span>')
+    +'<span class="ar">→</span>'+`<span class="ci ${sungOk===true?'on':(sungOk===false?'bad':'')}">${sungOk===true?'✅':(sungOk===false?'❌':'⬜')} 発音</span>`
+    +'<span class="ar">→</span>'+`<span class="ci ${items.every(x=>x[1])&&sungOk?'on':''}">🎁 完成</span>`;
+  const done=items.filter(x=>x[1]).length+(sungOk?1:0);
+  $('pkgStatus').innerHTML=`<div style="font-size:.85rem;font-weight:800;color:${done===6?'var(--ok)':'var(--gold2)'};">${done===6?'🎉 ぜんぶそろったよ！':'🔗 '+done+'/6 そろってる'}</div>`;
+}
+
+/* ===== 歌詞の版 ===== */
+function addVersion(note){
+  const o=$('orig').value.trim(),s=$('sung').value.trim();if(!o&&!s)return;
+  const last=cur.versions[cur.versions.length-1];
+  if(last&&last.orig===o&&last.sung===s)return;
+  cur.versions.push({at:Date.now(),note:note||'',orig:o,sung:s});
+  if(cur.versions.length>20)cur.versions=cur.versions.slice(-20);
+  renderVersions();
+}
+function renderVersions(){
+  const sel=$('verSel');
+  if(!cur.versions.length){sel.innerHTML='<option value="">（まだ版はないよ）</option>';$('verView').value='';return;}
+  sel.innerHTML=cur.versions.map((v,i)=>({v,i})).reverse()
+    .map(({v,i})=>`<option value="${i}">${fmtTime(v.at)}　${esc(v.note||'')}${i===cur.versions.length-1?'（いまの版）':''}</option>`).join('');
+  $('verView').value=cur.versions[+sel.value].sung||'';
+}
+$('verSel').addEventListener('change',()=>{const v=cur.versions[+$('verSel').value];$('verView').value=v?(v.sung||''):'';});
+$('verRestore').addEventListener('click',()=>{
+  const v=cur.versions[+$('verSel').value];if(!v){toast('戻せる版がないよ');return;}
+  $('orig').value=v.orig||'';$('sung').value=v.sung||'';
+  addVersion(`${fmtTime(v.at)}の版に戻した`);afterLyricsChange();toast('その版に戻したよ↩');
+});
+function afterLyricsChange(){touched();rebuild();renderSungCheck();renderChanges();saveSong({quiet:true});}
+
+/* ===== 保存（db） ===== */
+let DB=null,UID=null,saveChain=Promise.resolve(),typingTimer=null,canSave=false,libDocs=[];
+let libUnavailableMsg='保存の準備中…';
+function touched(){cur.dirty=true;renderLibStat();
+  if(cur.id&&canSave){clearTimeout(typingTimer);typingTimer=setTimeout(()=>saveSong({quiet:true}),3000);}}
+function songBody(){
+  const now=Date.now();
+  return {kind:'song',app:'2026-11-01',title:getTitle()||'（タイトル未定）',theme:cur.theme||'',vocal:state.vocal,kana:state.kana,status:cur.status,
+    memo:$('memo').value,raw:getRaw().slice(0,6000),analysis:getAnalysis(),analysisFull:$('anaFull').value.slice(0,12000),
+    sunoPlans:cur.plans.slice(0,3),sunoChosen:cur.chosen,sunoRaw:$('sunoRaw').value,
+    lyricsOrig:$('orig').value,sungText:$('sung').value,changes:(cur.changes||[]).slice(-40),
+    titleCandidates:cur.titleCandidates.slice(0,12),versions:cur.versions.slice(-20),createdAt:cur.createdAt||now,updatedAt:now};
+}
+function saveSong(opts){
+  opts=opts||{};
+  if(!canSave){if(!opts.quiet)toast('この開き方では保存できないよ（上の案内を見てね）');return Promise.resolve(false);}
+  const has=getRaw()||getAnalysis()||$('sung').value.trim()||$('orig').value.trim();
+  if(!cur.id&&!has){if(!opts.quiet)toast('まだ保存するものがないよ');return Promise.resolve(false);}
+  clearTimeout(typingTimer);
+  const job=async()=>{
+    const col=DB.collection('data/users/'+UID);
+    if(!cur.id){cur.id=col.doc().id;cur.createdAt=Date.now();}
+    const body=songBody();
+    try{await col.doc(cur.id).set(body);cur.savedAt=body.updatedAt;cur.dirty=false;renderLibStat();if(!opts.quiet)toast('保存したよ💾');return true;}
+    catch(e){
+      if(e&&e.code==='invalid_argument'){canSave=false;renderLibStat('この開き方では保存できない設定みたい。');}
+      else if(e&&e.code==='quota_exceeded')renderLibStat('保存できる容量がいっぱい。古い曲を消してね。');
+      else renderLibStat('保存に失敗したよ（'+(e&&e.code||'不明')+'）。「💾 いま保存する」をもう一度押してね。');
+      return false;}
+  };
+  saveChain=saveChain.then(job,job);return saveChain;
+}
+function renderLibStat(msg){
+  const el=$('libStat');
+  if(msg){el.innerHTML='⚠️ '+esc(msg);return;}
+  if(!DB||!UID){el.innerHTML=libUnavailableMsg;return;}
+  el.innerHTML=`いま編集中：<b>♪ ${esc(getTitle()||'（タイトル未定）')}</b><br>`+
+    (cur.id?(cur.dirty?'✏️ 変更あり（少ししたら自動で保存するよ）':`✅ 保存ずみ ${fmtTime(cur.savedAt)}`)
+           :'🆕 まだ保存してない新しい曲（⚡を押すと自動で保存がはじまるよ）');
+}
+function renderLibrary(){
+  const list=libDocs.filter(d=>d&&d.kind==='song');
+  if(!list.length){$('libList').innerHTML='<div class="empty">まだ保存した曲はないよ。⚡から1曲作ってみてね🎵</div>';return;}
+  $('libList').innerHTML=list.map(d=>`<div class="song${d._id===cur.id?' cur':''}">
+      <div class="info"><div class="nm">♪ ${esc(d.title||'（タイトル未定）')}</div>
+      <div class="meta"><span class="stt ${STATUSES[d.status]||''}">${esc(d.status||'下書き')}</span>${fmtTime(d.updatedAt)} 更新${d.versions&&d.versions.length?'・歌詞'+d.versions.length+'版':''}</div></div>
+      <button class="btn cp sm" data-open="${esc(d._id)}">開く</button>
+      <button class="btn cp sm" data-del="${esc(d._id)}" title="削除">🗑</button></div>`).join('');
+  $('libList').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openSong(b.dataset.open)));
+  $('libList').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>deleteSong(b.dataset.del)));
+}
+async function openSong(id){
+  if(cur.dirty&&cur.id&&cur.id!==id)await saveSong({quiet:true});
+  const d=libDocs.find(x=>x._id===id);if(!d)return;
+  stopTitles();
+  const orig=d.lyricsOrig!=null?d.lyricsOrig:(d.lyrics||'');
+  const sung=d.sungText!=null?d.sungText:(d.sunoLyrics||(orig?toSunoLyrics(orig):''));
+  cur={id,createdAt:d.createdAt||null,savedAt:d.updatedAt||null,dirty:false,status:d.status||'下書き',theme:d.theme||'',
+    plans:Array.isArray(d.sunoPlans)?d.sunoPlans.filter(p=>p&&p.style):[],chosen:+d.sunoChosen||0,
+    titleCandidates:Array.isArray(d.titleCandidates)?d.titleCandidates.slice():[],
+    versions:(Array.isArray(d.versions)?d.versions:[]).map(v=>({at:v.at,note:v.note||'',orig:v.orig!=null?v.orig:(v.lyrics||''),sung:v.sung!=null?v.sung:toSunoLyrics(v.orig!=null?v.orig:(v.lyrics||''))})),
+    changes:Array.isArray(d.changes)?d.changes:[]};
+  $('raw').value=d.raw||'';$('analysis').value=d.analysis||'';$('anaFull').value=d.analysisFull||'';
+  $('anaFullBox').style.display=d.analysisFull?'block':'none';
+  $('sunoRaw').value=d.sunoRaw!=null?d.sunoRaw:(d.suno||'');
+  $('orig').value=orig;$('sung').value=sung;$('memo').value=d.memo||'';
+  state.vocal=VOCALS[d.vocal]?d.vocal:'女性';state.kana=d.kana==='all'?'all':'rec';
+  lastStats=analyzeTitles();lastSig=lastStats?lastStats.titles.join('|'):'';
+  if(lastStats)showReport(lastStats);else $('report').style.display='none';
+  const cands=cur.titleCandidates.length?cur.titleCandidates:genTitles(lastStats||DEFAULT_SORT);
+  if(cands.includes(d.title)){renderTitles(cands,d.title);$('customTitle').value='';}
+  else{renderTitles(cands);$('customTitle').value=d.title&&d.title!=='（タイトル未定）'?d.title:'';}
+  renderVocal();renderKana();renderStatus();renderPlans();renderVersions();renderChanges();
+  $('flow').style.display='none';rebuild();renderSungCheck();renderLibStat();renderLibrary();
+  toast('「'+(d.title||'曲')+'」を開いたよ📖');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteSong(id){
+  const d=libDocs.find(x=>x._id===id);
+  if(!confirm('「'+((d&&d.title)||'この曲')+'」を削除する？　元には戻せないよ。'))return;
+  try{await DB.collection('data/users/'+UID).doc(id).delete();
+    if(cur.id===id){cur.id=null;cur.savedAt=null;cur.dirty=true;renderLibStat();}toast('削除したよ');}
+  catch(e){toast('削除できなかった（'+(e&&e.code||'不明')+'）');}
+}
+$('newSong').addEventListener('click',async()=>{
+  if(cur.dirty&&cur.id)await saveSong({quiet:true});
+  stopTitles();cur=newSong();
+  ['raw','analysis','anaFull','sunoRaw','orig','sung','memo','customTitle','ngMemo'].forEach(id=>$(id).value='');
+  ['report','flow','anaFullBox','chg'].forEach(id=>$(id).style.display='none');
+  $('clist').style.display='none';$('vsum').innerHTML='';lastStats=null;lastSig='';
+  renderTitles(genTitles(DEFAULT_SORT));renderStatus();renderPlans();renderVersions();rebuild();renderLibStat();renderLibrary();
+  toast('新しい曲をはじめよう🎵');window.scrollTo({top:0,behavior:'smooth'});
+});
+$('saveNow').addEventListener('click',()=>{addVersion('手で編集して保存');saveSong();});
+
+/* 読み方の辞書の保存 */
+const DICT_ID='yomi-dict';
+async function saveDict(){
+  if(!canSave)return;
+  try{await DB.collection('data/users/'+UID).doc(DICT_ID).set({kind:'dict',entries:userDict.slice(0,300),updatedAt:Date.now()});}
+  catch(e){toast('辞書を保存できなかった（'+(e&&e.code||'不明')+'）');}
+}
+function renderDict(){
+  $('dictList').innerHTML=userDict.map((e,i)=>`<span class="dw">${esc(e.from)} → ${esc(e.to)}<button data-dd="${i}" title="消す">✕</button></span>`).join('')
+    ||'<span class="opt">まだ登録した言葉はないよ</span>';
+  $('dictList').querySelectorAll('[data-dd]').forEach(b=>b.addEventListener('click',()=>{userDict.splice(+b.dataset.dd,1);renderDict();saveDict();}));
+  $('dictNote').innerHTML=`はじめから入っている言葉：${BUILTIN_DICT.map(x=>esc(x[0])).join('、')}`+(canSave?'':'<br>※この開き方では辞書は保存されないよ（ページを閉じると消える）。');
+}
+$('dictAdd').addEventListener('click',()=>{
+  const f=$('dictFrom').value.trim(),t=$('dictTo').value.trim();
+  if(!f||!t){toast('左に「この書き方」、右に「こう歌わせる」を入れてね');return;}
+  if(f===t){toast('同じ書き方だよ');return;}
+  if(t.includes(f)){toast('「こう歌わせる」に「この書き方」がそのまま入っていると、うまく直せないよ');return;}
+  userDict=userDict.filter(e=>e.from!==f);userDict.push({from:f,to:t});
+  $('dictFrom').value='';$('dictTo').value='';renderDict();saveDict();
+  const before=$('sung').value,after=applyDictText(before);
+  if(after!==before){$('sung').value=after;addVersion(`辞書：${f}→${t}`);afterLyricsChange();toast(`「${f}」を「${t}」に直したよ📖`);}
+  else{renderSungCheck();toast('辞書に登録したよ📖（次の歌詞から自動で当てるよ）');}
+});
+
+/* ===== 能力の準備 ===== */
+let SAMPLE=null,MODE='pending',ctl=null;
+function setModeBar(kind,html){
+  const b=$('offlineBar'),c={auto:['rgba(88,224,166,.12)','rgba(88,224,166,.6)','#c5f6e2'],
+    manual:['rgba(245,200,66,.1)','rgba(245,200,66,.55)','#f6e8c0'],pending:['rgba(255,255,255,.05)','rgba(255,255,255,.2)','#c9cef2']}[kind];
+  b.style.background=c[0];b.style.borderColor=c[1];b.style.color=c[2];b.innerHTML=html;b.style.display='block';
+}
+function goAuto(){
+  MODE='auto';
+  setModeBar('auto','<b style="color:#fff;font-size:.95rem;">✅ 自動モード</b><br>⚡を押すと、Claudeが<b style="color:#fff;">分析 → Suno指示文 → 作詞 → 発音チェックと訂正 → ジャケット指示文</b>まで全部やるよ。<b style="color:#fff;">Geminiはいらないよ。</b>');
+  $('manualBox').style.display='none';$('pasteBack').style.display='none';renderPlans();
+}
+function goManual(why,diag){
+  if(MODE==='manual')return;MODE='manual';
+  $('runAll').textContent='📋 Gemini用のまとめプロンプトをコピー（往復1回で全部）';
+  $('redoLyrics').textContent='📋 このタイトルで作詞するプロンプトをコピー';
+  $('reVerify').textContent='📋 発音を直すプロンプトをコピー';
+  $('rewrite').textContent='📋 NG行を直すプロンプトをコピー';
+  $('pasteBack').style.display='block';$('manualBox').style.display='block';
+  const link='<a href="https://claude.ai/artifact/7SXHfktFjKt6SQBZGnfuvK" target="_blank" rel="noopener">claude.aiで開く</a>';
+  let head,body;
+  if(why==='file'){head='💡 手動モード：いまはPCのファイルで開いてるよ';
+    body='この開き方だと、Claudeの自動づくり・自動の発音チェック・保存は使えないの。<br>✅ <b style="color:#fff;">全部自動にしたいとき</b> → '+link;}
+  else if(diag==='denied'){head='💡 手動モード：Claudeを使う許可がオフになってるよ';
+    body='下のボタンから許可すると、自動モードになるよ。<br><button class="btn cp sm" id="permBtn" style="margin-top:8px;">🔐 Claudeの許可を見直す</button>';}
+  else{head='💡 手動モード：この開き方では、Claudeの自動づくりが使えないよ';
+    body='パソコンかスマホのブラウザで <b style="color:#fff;">claude.ai</b> を開いて、<b style="color:#fff;">左のサイドバーの「🎵 J-POPヒットメーカー」</b>から開き直してね → '+link;}
+  setModeBar('manual',`<b style="color:#fff;font-size:.95rem;">${head}</b><br>${body}<br>✅ <b style="color:#fff;">このまま使うとき</b> → ⚡で<b style="color:#fff;">まとめプロンプトをコピー</b> → Geminiに貼る → 答えを丸ごと<b style="color:#fff;">「📥 Geminiの答え」</b>に貼る。<b style="color:#fff;">往復は1回だけ</b>だよ。`+
+    (why!=='file'?`<div style="font-size:.7rem;opacity:.75;margin-top:6px;">診断：sample=${esc(diag||'なし')}（うまくいかないときは、この行をくろみに送ってね）</div>`:''));
+  const pb=$('permBtn');if(pb)pb.addEventListener('click',openPerms);
+  renderPlans();renderDict();
+}
+async function openPerms(){
+  try{const p=await claude.use('permissions');if(!p)throw 0;await p.manage();toast('許可したら、ページを開き直してね');}
+  catch(e){toast('画面のメニューの「権限（Permissions）」から、Claudeを許可してね');}
+}
+function offerPerm(rowId){
+  const el=$(rowId);if(!el||el.querySelector('.permfix'))return;
+  const b=document.createElement('button');b.className='btn cp sm permfix';b.style.marginTop='8px';b.textContent='🔐 Claudeの許可を見直す';
+  b.addEventListener('click',openPerms);el.querySelector('.bd').appendChild(b);
+}
+function setupCaps(){
+  if(!(window.claude&&claude.use)){
+    goManual('file');
+    libUnavailableMsg='この開き方では保存機能が使えないよ。claude.aiで開いてね。「📋 全部まとめてコピー」で控えを取っておけるよ。';
+    renderLibStat();renderLibrary();return;
+  }
+  setModeBar('pending','⏳ Claudeの自動モードが使えるか確かめてるよ…（10秒くらいかかることがあるよ）');
+  claude.use('sample').then(async s=>{
+    SAMPLE=s;if(s){goAuto();return;}
+    let st='不明';try{const p=await claude.use('permissions');if(p)st=await p.state('sample');}catch(e){}
+    goManual('nosample',st);
+  }).catch(()=>goManual('nosample','エラー'));
+  Promise.all([claude.use('db'),claude.use('user')]).then(async([db,user])=>{
+    DB=db;UID=user?await user.id().catch(()=>null):null;
+    if(!DB||!UID){libUnavailableMsg='この表示では保存機能が使えないよ（サインインしているか確認してね）。「📋 全部まとめてコピー」で控えを取っておけるよ。';
+      renderLibStat();renderLibrary();renderDict();return;}
+    canSave=true;renderLibStat();renderDict();
+    DB.collection('data/users/'+UID).orderBy('updatedAt','desc').limit(200).onSnapshot(snap=>{
+      libDocs=snap.docs.map(d=>Object.assign({_id:d.id},d.data()||{}));
+      const dd=libDocs.find(x=>x._id===DICT_ID);
+      if(dd&&Array.isArray(dd.entries)){const sig=JSON.stringify(dd.entries);if(sig!==JSON.stringify(userDict)){userDict=dd.entries.filter(e=>e&&e.from&&e.to);renderDict();renderSungCheck();}}
+      renderLibrary();
+    },e=>renderLibStat('保存した曲の一覧を読めなかったよ（'+(e&&e.code||'不明')+'）。ページを開き直してね。'));
+  }).catch(()=>{libUnavailableMsg='保存機能の準備に失敗したよ。ページを開き直してね。';renderLibStat();});
+}
+
+/* ===== 進み具合の表示 ===== */
+const FLOW=[['f1','分析'],['f2','Suno指示文（3案）'],['f3','作詞'],['f4','発音チェックと訂正'],['f5','ジャケット指示文']];
+function flowInit(from){
+  const box=$('flow');box.style.display='block';
+  const skip=from==='lyrics'?['f1','f2']:from==='verify'?['f1','f2','f3']:[];
+  box.innerHTML=FLOW.map(([id,n])=>`<div class="fr ${skip.includes(id)?'skip':'wait'}" id="${id}"><span class="ic">${skip.includes(id)?'↪':'⏸'}</span><div class="bd"><div class="tt">${n}</div><div class="ms">${skip.includes(id)?'前の結果を使うよ':'待ってるよ'}</div></div></div>`).join('');
+}
+function fset(id,cls,icon,msg,title){
+  const el=$(id);if(!el)return;el.className='fr '+cls;
+  el.querySelector('.ic').textContent=icon;el.querySelector('.ms').textContent=msg||'';
+  if(title)el.querySelector('.tt').textContent=title;
+}
+function errMsg(e){
+  const m={not_granted:'Claudeを使う許可がオフになってるよ。下のボタンから許可して、もう一度押してね。',
+    rate_limited:'Claudeの使いすぎでひと休み中。少し待ってからもう一度ね。',session_expired:'サインインし直してね。',
+    refused:'この内容は断られたみたい。データを変えて試してね。',cancelled:'止めたよ。',
+    invalid_json:'答えの形がうまく読めなかった。もう一度押してね。',
+    sampling_disabled:'このアカウントではClaudeを使えないよ。手動モードを使ってね。',
+    prompt_too_large:'データが大きすぎるみたい。'};
+  return m[e&&e.code]||('うまくいかなかった：'+((e&&e.message)||(e&&e.code)||'不明'));
+}
+function lockButtons(on){['runAll','redoLyrics','reVerify','rewrite','fromOrig'].forEach(id=>$(id).disabled=on);$('stopBtn').style.display=on?'block':'none';}
+$('stopBtn').addEventListener('click',()=>{if(ctl)ctl.abort();});
+
+/* ===== 一連の流れ ===== */
+function extractCommon(t){
+  const i=t.search(/7曲以上|共通して|共通点/);
+  if(i<0)return t.trim();
+  const tail=t.slice(i);
+  const lines=tail.split('\n').filter(l=>/^\s*([・\-*–—●○▪•]|\d+\s*[.)．）、])/.test(l)).map(l=>l.replace(/\*\*/g,''));
+  return lines.length>=3?lines.join('\n').trim():tail.trim();
+}
+async function stepAnalysis(){
+  fset('f1','run','⏳','Claudeが上位20曲を分析してるよ（1〜2分かかることがあるよ）');
+  const r=await SAMPLE(buildP1({auto:true}),{signal:ctl.signal,cache:false,modelTier:'complex',
+    onText:({text})=>fset('f1','run','⏳',`書いてるよ…（${text.length}文字）`)});
+  $('anaFull').value=r.text.trim();$('anaFullBox').style.display='block';
+  $('analysis').value=extractCommon(r.text);
+  fset('f1','done','✅','7曲以上に共通する特徴を2番に入れたよ');touched();rebuild();await saveSong({quiet:true});
+}
+async function stepSuno(){
+  fset('f2','run','⏳','分析から英語のスタイルを3案つくってるよ');
+  const res=await SAMPLE.json(buildP2(true),{signal:ctl.signal,cache:false});
+  const plans=(res&&Array.isArray(res.plans)?res.plans:[]).filter(p=>p&&typeof p.style==='string'&&p.style.trim())
+    .map(p=>({type:String(p.type||'').trim().slice(0,40),style:p.style.trim(),note:String(p.note||'').trim()})).slice(0,3);
+  if(!plans.length)throw {code:'invalid_json',message:'Suno指示文の案が取れなかった'};
+  cur.plans=plans;cur.chosen=0;renderPlans();
+  fset('f2','done','✅',`${plans.length}案できたよ（3番で選べるよ）\n`+plans.map((p,i)=>`${i+1}案　${planLabel(p)}`).join('\n'));touched();rebuild();await saveSong({quiet:true});
+}
+function buildTexts(items){
+  const o=[],s=[];let verse=0,started=false;
+  items.forEach(it=>{
+    if(!it||typeof it!=='object')return;
+    if(it.tag){
+      const jp=String(it.tag).replace(/[\[\]【】「」]/g,'').trim();if(!jp)return;
+      const en=tagName(jp);
+      if(started){o.push('');s.push('');}started=true;
+      o.push(`[${jp}]`);
+      s.push(en==='Verse'||!en?`[Verse ${++verse}]`:`[${en}]`);return;
+    }
+    const text=String(it.text||'').trim();if(!text)return;
+    const sung=String(it.sung||'').trim()||toSunoLyrics(text);
+    started=true;o.push(text);s.push(applyDictLine(sung));
+  });
+  return {orig:o.join('\n'),sung:s.join('\n')};
+}
+async function stepLyrics(){
+  fset('f3','run','⏳','分析をもとに作詞してるよ（発音用の書き方も同時に作るよ）');
+  let res=await SAMPLE.json(buildP3(true),{signal:ctl.signal,cache:false,modelTier:'complex',
+    onText:({text})=>fset('f3','run','⏳',`書いてるよ…（${text.length}文字）`)});
+  let items=res&&Array.isArray(res.lines)?res.lines:[];
+  let t=buildTexts(items);
+  let n=sungCount(t.sung);
+  if(n<4)throw {code:'invalid_json',message:'歌詞がうまく取れなかった'};
+  if(n<LEN_MIN){
+    fset('f3','run','⏳',`歌う行が${n}行で短いから、3分半〜4分半の長さに書き直してもらってるよ`);
+    const res2=await SAMPLE.json(buildP3(true)+`\n\n【大事】前に作った歌詞は歌う行が${n}行しかなく、曲が短すぎました。上の構成どおり、歌う行を必ず44〜60行にしてください。`,
+      {signal:ctl.signal,cache:false,modelTier:'complex',onText:({text})=>fset('f3','run','⏳',`長さを足して書いてるよ…（${text.length}文字）`)});
+    const items2=res2&&Array.isArray(res2.lines)?res2.lines:[];const t2=buildTexts(items2);const n2=sungCount(t2.sung);
+    if(n2>n){res=res2;items=items2;t=t2;n=n2;}
+  }
+  cur.theme=String(res.theme||'').trim()||cur.theme;
+  if(state.titleMode==='auto'&&!$('customTitle').value.trim()&&res.title)setTitle(res.title);
+  $('orig').value=t.orig;$('sung').value=t.sung;cur.changes=[];
+  addVersion('自動で作詞');afterLyricsChange();
+  fset('f3',n<LEN_MIN?'warn':'done',n<LEN_MIN?'⚠️':'✅',`「${getTitle()}」の歌詞ができたよ${cur.theme?`（テーマ：${cur.theme}）`:''}・歌う行 ${n}行${n<LEN_MIN?'（まだ短め。4番の「このタイトルで作詞し直す」で作り直せるよ）':'（3分半〜4分半の目安）'}`);
+}
+function applyFixes(fixes,note){
+  const sl=$('sung').value.replace(/\r/g,'').split('\n'),ol=$('orig').value.replace(/\r/g,'').split('\n');
+  const aligned=sl.length===ol.length;let n=0;
+  (Array.isArray(fixes)?fixes:[]).forEach(f=>{
+    const k=Number(f&&f.line)-1;const ns=String(f&&f.sung||'').trim();
+    if(!(k>=0&&k<sl.length)||!ns||isTag(sl[k].trim())||isTag(ns))return;
+    const fixed=applyDictLine(ns);
+    if(fixed===sl[k].trim())return;
+    cur.changes=cur.changes||[];cur.changes.push({line:k+1,from:sl[k].trim(),to:fixed,reason:String(f.reason||note||'').slice(0,60)});
+    sl[k]=fixed;n++;
+    const nt=String(f.text||'').trim();
+    if(aligned&&nt&&!isTag(ol[k].trim())&&!isTag(nt))ol[k]=nt;
+  });
+  if(n){$('sung').value=sl.join('\n');$('orig').value=ol.join('\n');}
+  return n;
+}
+function titleProb(){const tc=titleCheck();
+  return tc.ok?[]:[{line:0,must:true,msg:`タイトル「${tc.title}」が歌詞に入っていない。サビの1行を、タイトルの言葉をそのまま入れた行に書き換えること（textにはタイトルをそのままの表記で、sungでは読みどおりにかなで）`}];}
+async function stepVerify(){
+  let total=0,last=null;
+  for(let round=1;round<=2;round++){
+    $('sung').value=applyDictText($('sung').value);
+    const before=verifySung($('sung').value),must=before.must.concat(titleProb());
+    fset('f4','run','⏳',`${round}回目：Claudeが1行ずつ校正してるよ${must.length?`（機械のチェックで ${must.length}か所 見つかってる）`:''}`);
+    const res=await SAMPLE.json(buildVerify(true,must),{signal:ctl.signal,cache:false,modelTier:'complex'});
+    const n=applyFixes(res&&res.fixes,`${round}回目の校正`);total+=n;
+    last=verifySung($('sung').value);
+    if(!last.must.length&&titleCheck().ok)break;
+  }
+  addVersion(total?`発音チェックで${total}か所直した`:'発音チェック');afterLyricsChange();
+  const tOk=titleCheck().ok;
+  if(last.must.length||!tOk)fset('f4','warn','⚠️',`${total}か所直したけど、まだ ${last.must.length+(tOk?0:1)}か所 残ってるよ。5番を見てね`+(tOk?'':'（タイトルが歌詞に入ってない）'));
+  else fset('f4','done','✅',total?`${total}か所を直して、発音チェックOKになったよ`:'直すところはなかったよ。発音チェックOK');
+}
+async function runAll(from){
+  if(MODE==='pending'){toast('準備中…少し待ってからもう一度押してね');return;}
+  ctl=new AbortController();lockButtons(true);flowInit(from);let curStep='f1';
+  try{
+    if(from==='analysis'){
+      runLocalAnalysis(true);
+      curStep='f1';await stepAnalysis();
+      curStep='f2';await stepSuno();
+    }
+    if(from!=='verify'){curStep='f3';await stepLyrics();}
+    curStep='f4';await stepVerify();
+    curStep='f5';rebuild();fset('f5','done','✅',`タイトル「${getTitle()}」と「作詞作曲歌：あまかみこう」入りで6番に出したよ`);
+    $('sung').scrollIntoView({behavior:'smooth',block:'center'});
+    toast('できたよ！🎉 5番の歌詞をSunoに貼ってね');
+  }catch(e){
+    fset(curStep,'err','⚠️',errMsg(e));if(e&&e.code==='not_granted')offerPerm(curStep);
+  }finally{lockButtons(false);ctl=null;saveSong({quiet:true});}
+}
+$('runAll').addEventListener('click',()=>{
+  if(!getRaw()){toast('先にビルボードのデータを貼ってね');return;}
+  if(MODE==='manual'){
+    runLocalAnalysis(true);
+    copyGuide(buildAllInOne(),'まとめプロンプトをコピーしたよ','① Geminiを開いて、貼り付けて送信\n② Geminiの答えを全部コピー\n③ すぐ下の「📥 Geminiの答え」に貼る → ぜんぶの欄に自動で入るよ');
+    $('pasteBack').scrollIntoView({behavior:'smooth',block:'center'});return;
+  }
+  runAll('analysis');
+});
+$('redoLyrics').addEventListener('click',()=>{
+  if(!getTitle()){toast('先にタイトルを選んでね');return;}
+  if(MODE==='manual'){setTitleMode('pick');copyGuide(buildLyricsMarked(),'作詞のプロンプトをコピーしたよ','① Geminiに貼って送信\n② 答えを全部コピーして、1番の「📥 Geminiの答え」に貼ってね');return;}
+  setTitleMode('pick');runAll('lyrics');
+});
+$('reVerify').addEventListener('click',()=>{
+  if(!$('sung').value.trim()){toast('先に歌詞を入れてね');return;}
+  if(MODE==='manual'){copyGuide(buildVerify(false,verifySung($('sung').value).must.concat(titleProb())),'発音を直すプロンプトをコピーしたよ','① Geminiに貼って送信\n② 答えを全部コピーして、1番の「📥 Geminiの答え」に貼ってね');return;}
+  runAll('verify');
+});
+$('fromOrig').addEventListener('click',()=>{
+  if(!$('orig').value.trim()){toast('「📝 表記用の歌詞」が空だよ');return;}
+  $('sung').value=applyDictText(toSunoLyrics($('orig').value));cur.changes=[];
+  addVersion('表記用からSuno用を作り直した');afterLyricsChange();
+  toast(MODE==='auto'?'作り直したよ。「🔁 発音チェック」でClaudeにも見てもらおう':'作り直したよ');
+});
+$('copyP2').addEventListener('click',()=>{
+  if(!getAnalysis())toast('2番が空だから、曲名リストから分析もしてもらう形でコピーするね');
+  copyGuide(buildP2(false),'Suno用プロンプトをコピーしたよ','① Geminiに貼って送信\n② 出てきた3案を、3番の欄に貼ってね');
+});
+/* Geminiの答え（見出しつき）を読み分けて、それぞれの欄に入れる */
+function parseMarked(text){
+  const lines=String(text||'').replace(/\r/g,'').split('\n').filter(l=>!/^\s*```/.test(l)).map(l=>l.replace(/\*\*/g,''));
+  const re=/^\s*#*\s*[=＝]{3,}\s*(.+?)\s*[=＝]{3,}\s*$/;
+  const out={};let key=null,buf=[];
+  lines.forEach(l=>{const m=l.match(re);
+    if(m){if(key)out[key]=buf.join('\n').trim();key=m[1].normalize('NFKC').replace(/\s/g,'').toUpperCase();buf=[];}
+    else if(key)buf.push(l);});
+  if(key)out[key]=buf.join('\n').trim();
+  return out;
+}
+function applyMarked(o){
+  const got=[];
+  if(o['分析の表']){$('anaFull').value=o['分析の表'];$('anaFullBox').style.display='block';}
+  if(o['共通点']){$('analysis').value=o['共通点'];got.push('分析');}
+  const plans=['SUNO1','SUNO2','SUNO3'].map(k=>o[k]).filter(Boolean).map(s=>{
+    let ls=s.split('\n');const ti=ls.findIndex(l=>/^\s*傾向\s*[:：]/.test(l));
+    const type=ti>=0?ls[ti].replace(/^\s*傾向\s*[:：]\s*/,'').trim():'';if(ti>=0)ls=ls.filter((_,j)=>j!==ti);const mi=ls.findIndex(l=>/^\s*(メモ|memo|note)\s*[:：]/i.test(l));
+    const style=(mi>=0?ls.slice(0,mi):ls).join(' ').replace(/\s+/g,' ').trim();
+    const note=mi>=0?ls.slice(mi).join(' ').replace(/^\s*(メモ|memo|note)\s*[:：]\s*/i,'').trim():'';
+    return {type,style,note};}).filter(p=>p.style);
+  if(plans.length){cur.plans=plans;cur.chosen=0;renderPlans();got.push('Suno'+plans.length+'案');}
+  if(o['タイトル']){const t=o['タイトル'].split('\n')[0].replace(/^[「『"]|[」』"]$/g,'').trim();
+    if(t&&state.titleMode!=='pick'){setTitle(t);}if(t)got.push('タイトル');}
+  if(o['テーマ'])cur.theme=o['テーマ'].split('\n')[0].trim();
+  let lyr=false;
+  if(o['歌詞']){$('orig').value=o['歌詞'];lyr=true;got.push('歌詞');}
+  if(o['SUNO用歌詞']){$('sung').value=applyDictText(toSunoLyrics(o['SUNO用歌詞']));lyr=true;got.push('Suno用の歌詞');}
+  else if(o['歌詞']){$('sung').value=applyDictText(toSunoLyrics(o['歌詞']));}
+  if(lyr){cur.changes=[];addVersion('Geminiの答えを貼り付け');}
+  touched();rebuild();renderSungCheck();renderChanges();saveSong({quiet:true});
+  return got;
+}
+let lastGem='';
+function onGemAns(){
+  const t=$('gemAns').value;if(!t.trim()||t===lastGem)return;lastGem=t;
+  const o=parseMarked(t);const res=$('gemRes');
+  if(!Object.keys(o).length){
+    res.innerHTML='<div class="vsum bad">⚠️ 見出し（===歌詞=== など）が見つからなかったよ。Geminiの答えを<b>最初から最後まで全部</b>コピーして貼ってね。</div>';return;}
+  const got=applyMarked(o);
+  const v=$('sung').value.trim()?verifySung($('sung').value):null,tc=titleCheck();
+  const bad=(v&&v.must.length)||!tc.ok;
+  res.innerHTML=`<div class="vsum ${bad?'bad':'ok'}">✅ 入れたよ：<b>${got.join('・')||'（なし）'}</b><br>`+
+    (bad?`❌ まだ直す所があるよ（5番の赤い行）。5番の「📋 発音を直すプロンプトをコピー」で、もう一度だけGeminiに直してもらってね。`
+        :'🎉 発音チェックもOK！5番の歌詞をSunoに貼ってね。')+'</div>';
+  if(v)$('sung').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('gemAns').addEventListener('paste',()=>setTimeout(onGemAns,0));
+$('gemAns').addEventListener('input',()=>{clearTimeout(onGemAns._t);onGemAns._t=setTimeout(onGemAns,700);});
+function copyGuide(text,title,steps){
+  copy(text,'プロンプトをコピーしたよ📋 Geminiに貼ってね');
+  const box=$('flow');box.style.display='block';
+  box.innerHTML=`<div class="fr done"><span class="ic">📋</span><div class="bd"><div class="tt">${esc(title)}</div><div class="ms">${esc(steps)}</div></div></div>`;
+}
+
+/* ===== Sunoで言い間違えた行を直す ===== */
+$('rewrite').addEventListener('click',async()=>{
+  const idx=[...document.querySelectorAll('.ngbox:checked')].map(b=>+b.dataset.line);
+  if(!idx.length){toast('直したい行の「NG」にチェックを入れてね');return;}
+  const memo=$('ngMemo').value.trim();
+  if(MODE==='manual'){copyGuide(buildRewrite(false,idx,memo),'NG行を直すプロンプトをコピーしたよ','① Geminiに貼って送信\n② 答えを全部コピーして、1番の「📥 Geminiの答え」に貼ってね');return;}
+  if(MODE==='pending'){toast('準備中…少し待ってね');return;}
+  ctl=new AbortController();lockButtons(true);
+  const box=$('flow');box.style.display='block';
+  box.innerHTML=`<div class="fr run" id="fw"><span class="ic">⏳</span><div class="bd"><div class="tt">言い間違えた行を直してるよ</div><div class="ms">${idx.map(i=>i+1).join('、')}行目</div></div></div>`;
+  try{
+    const res=await SAMPLE.json(buildRewrite(true,idx,memo),{signal:ctl.signal,cache:false,modelTier:'complex'});
+    const fixes=(res&&Array.isArray(res.lines)?res.lines:[]).filter(o=>idx.includes(Number(o&&o.line)-1));
+    const n=applyFixes(fixes,'Sunoで言い間違えた行');
+    if(!n){fset('fw','err','⚠️','直せる行がなかったよ。もう一度押してね。');return;}
+    if(cur.status==='下書き'||cur.status==='Sunoで作った'){cur.status='発音を直し中';renderStatus();}
+    $('ngMemo').value='';addVersion(`${idx.map(i=>i+1).join('・')}行目を直した`);afterLyricsChange();
+    const v=verifySung($('sung').value);
+    fset('fw',v.must.length?'warn':'done',v.must.length?'⚠️':'✅',`${n}行を直したよ。`+(v.must.length?`まだ ${v.must.length}か所 気になる所があるよ（赤い行）`:'発音チェックもOK。前の歌詞は「🕘 歌詞の版」から戻せるよ'));
+    const words=memo.match(/「([^」]+)」[をが]?「([^」]+)」と(?:読|歌|発音)/);
+    if(words)toast(`いつも間違えるなら、📖辞書に「${words[1]}」を登録すると次から自動で直るよ`);
+  }catch(e){fset('fw','err','⚠️',errMsg(e));if(e&&e.code==='not_granted')offerPerm('fw');}
+  finally{lockButtons(false);ctl=null;}
+});
+
+/* ===== 貼ったときの処理 ===== */
+function cleanMd(s){return s.split('\n').filter(l=>!/^\s*```/.test(l)).map(l=>l.replace(/\*\*/g,'').replace(/^#+\s*/,'')).join('\n');}
+function splitLyricsAnswer(t){
+  const text=cleanMd(String(t||'')).replace(/\r/g,'');const lines=text.split('\n');
+  let theme='';const tm=text.match(/テーマ\s*[:：]\s*(.+)/);if(tm)theme=tm[1].trim();
+  let start=lines.findIndex(l=>tagName(l.trim())!==null||/^\s*\[(Intro|Verse|Chorus|Pre-Chorus|Bridge|Outro)/i.test(l));if(start<0)start=0;
+  const isHiraHead=l=>/(ひらがな|平仮名).*(版|バージョン)|(版|バージョン).*(ひらがな|平仮名)/.test(l)&&l.trim().length<40;
+  const isCountHead=l=>/(音数|行番号).*(確認|チェック|一覧|カウント)|^\s*音数/.test(l)&&l.trim().length<40;
+  let end=lines.length;for(let i=start+1;i<lines.length;i++){if(isHiraHead(lines[i])||isCountHead(lines[i])){end=i;break;}}
+  return {theme,lyrics:lines.slice(start,end).join('\n').replace(/\n*[-─━=＝]{3,}\s*$/,'').trim()||text.trim()};
+}
+let rawTimer=null;
+$('raw').addEventListener('input',()=>{clearTimeout(rawTimer);rawTimer=setTimeout(()=>runLocalAnalysis(false),500);});
+$('analysis').addEventListener('paste',()=>setTimeout(()=>{
+  const t=$('analysis').value;
+  if(t.split('\n').length>12&&/7曲以上|共通して|共通点/.test(t)){$('anaFull').value=t;$('anaFullBox').style.display='block';
+    const c=extractCommon(t);if(c&&c!==t.trim()){$('analysis').value=c;touched();rebuild();toast('共通点のところだけ取り出したよ✂️');}}
+},0));
+$('orig').addEventListener('paste',()=>setTimeout(()=>{
+  const t=$('orig').value;
+  if(/(ひらがな|平仮名).*(版|バージョン)|テーマ\s*[:：]|音数/.test(t)){
+    const ex=splitLyricsAnswer(t);cur.theme=ex.theme||cur.theme;$('orig').value=ex.lyrics;toast('歌詞だけ取り出したよ✂️');}
+  if($('orig').value.trim()){$('sung').value=applyDictText(toSunoLyrics($('orig').value));cur.changes=[];
+    addVersion('歌詞を貼り付け');afterLyricsChange();}
+},0));
+$('customTitle').addEventListener('input',()=>{if($('customTitle').value.trim()&&state.titleMode!=='pick')setTitleMode('pick');});
+$('sung').addEventListener('input',()=>{clearTimeout($('sung')._t);$('sung')._t=setTimeout(()=>{touched();rebuild();renderSungCheck();},400);});
+$('sung').addEventListener('paste',()=>setTimeout(()=>{addVersion('Suno用を貼り付け');afterLyricsChange();},0));
+['raw','analysis','sunoRaw','orig','customTitle','memo'].forEach(id=>$(id).addEventListener('input',()=>{touched();rebuild();}));
+
+/* コピーのボタン */
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+  const el=$(b.dataset.copy);if(!el||!el.value.trim()){toast('まだ空っぽだよ');return;}
+  copy(el.value,b.dataset.copy==='sung'?'Suno用の歌詞をコピーしたよ🎤 Sunoの歌詞欄に貼ってね':'コピーしたよ！✨');}));
+
+/* ===== 起動 ===== */
+renderVocal();renderTitleMode();renderKana();renderStatus();renderTitles(genTitles(DEFAULT_SORT));
+renderPlans();renderVersions();renderDict();rebuild();renderLibStat();renderLibrary();setupCaps();
+</script>
+</body>
+</html>
