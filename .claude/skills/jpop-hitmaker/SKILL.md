@@ -16,9 +16,9 @@ description: 妙高（あまかみこう）さんの「J-POPヒットメーカ�
 | アプリ名 | J-POPヒットメーカー |
 | 最新版の公開URL（サイドバーにピン留め済み） | https://claude.ai/artifact/7SXHfktFjKt6SQBZGnfuvK |
 | 元のファイル（リポジトリ） | `jpop-maker.html` |
-| 現在の版 | **バージョン 2026-11-29**（Artifact の Version 17） |
+| 現在の版 | **バージョン 2026-12-06**（Artifact の Version 18） |
 | 能力（capabilities） | `sample`（ページからClaudeを呼ぶ）、`db`（ライブラリ保存）、`user` |
-| PC用コピーのファイル名 | `hitmaker-<版の日付>.html`（例：`hitmaker-2026-11-29.html`） |
+| PC用コピーのファイル名 | `hitmaker-<版の日付>.html`（例：`hitmaker-2026-12-06.html`） |
 
 ### これはアプリではない（古い・別物）
 - https://claude.ai/artifact/UvekVad2nLGuCVzFChUjaZ ＝ 古い「J-POP生成マシーン」（`jpop.html`）。赤い「これは古い版です」帯と最新版へのボタンだけ残してある。
@@ -113,6 +113,7 @@ F=/home/user/amakomi-lp/jpop-maker.html
 node parse-test.cjs $F billboard-1024.txt   # 上位20曲＋21位から下の読み取り
 node t15.cjs    $F    # 曲の長さ・タイトルがかぶらない・3案の傾向（選んだ候補が消えないことも）
 node t16.cjs    $F    # タイトルを自分で指定（自動・手動・保存して開き直し）
+node t17.cjs    $F    # ちがう欄に貼ったビルボードのデータを1番に移す
 ```
 全部 `NG` が0行であること。Playwright は `require('/opt/node-tools/node_modules/playwright/index.js')`。
 新しい直しをしたら、その直しを確かめるテストを足す。
@@ -131,6 +132,7 @@ node t16.cjs    $F    # タイトルを自分で指定（自動・手動・保�
 
 ## 8. 変更履歴（新しい順。版を出したらここに足す）
 
+- **2026-12-06**（Artifact Version 18）：⚡で「先にビルボードのデータを貼ってね」と止まる問題。妙高さんはダウンロード版（手動モード）で、⚡のすぐ下の「📥 Geminiの答え」などちがう欄に貼っていたと考えられる。ちがう欄（Geminiの答え・2番・歌詞・メモ・Suno指示文）に入ったビルボードのデータを見つけて1番の欄に移す（`looksBillboard`・`rescueRaw`）。本当に空なら1番の欄を赤く光らせて場所を教える（`pointRaw`）。テスト `t17.cjs` を追加。
 - **2026-11-29**（Artifact Version 17）：タイトルを「✏️ 自分で指定する」で書けるように（1番に書く欄、4番と連動、保存して開き直しても戻る、手動モードでも有効）。テスト `t16.cjs` を追加。
   ※この日、前のセッションで GitHub に送れていなかった 19 件のコミットが消えていたため、アプリは公開版（Version 16）から、スキルとテストは会話の記録から復元した。古いテスト（e2e12・off12・t13-*・t14）は記録が残っておらず失われた。
 - **2026-11-01**（Artifact Version 16）：曲を3分半〜4分半に（歌う行44〜60行、短いと自動で1回書き直し、5番に行数の警告）。タイトルがかぶらない（前に作ったタイトルを避ける、Claudeが毎回新しい候補を作る、例の「NEON HEART」をプロンプトから外した）。Suno 3案に傾向の名前（1案　○○）。テスト `t15.cjs` を追加。

@@ -162,7 +162,7 @@ footer a{color:var(--pink-light);text-decoration:none;font-weight:700;}
     <span class="badge">🎵 HIT MAKER</span>
     <h1>J-POPヒットメーカー</h1>
     <p class="lead">ビルボードのデータを貼ってボタンを押すと、<br><b>分析 → Suno指示文 → 作詞 → 発音チェックと訂正 → ジャケット</b>まで一気に作るよ🔗</p>
-    <div class="ver">バージョン 2026-11-29</div>
+    <div class="ver">バージョン 2026-12-06</div>
     <div class="chain" id="chain"></div>
     <div id="offlineBar"></div>
   </header>
@@ -184,7 +184,7 @@ footer a{color:var(--pink-light);text-decoration:none;font-weight:700;}
     <h2><span class="num">1</span>ビルボードのデータを貼る</h2>
     <p class="hint"><a href="https://www.billboard-japan.com/charts/detail?a=hot100" target="_blank" rel="noopener">▶ Billboard Japan Hot 100 を開く</a><br>
     画面をなぞってコピー → 下に貼り付け。順位やポイントが混ざったままでOK。<b>上位20曲</b>を自動で読み取るよ。</p>
-    <textarea class="ta-in" id="raw" placeholder="ここにBillboard Japan Hot 100の画面からコピーしたデータを貼り付け…"></textarea>
+    <textarea class="ta-in" id="raw" placeholder="👉 ビルボードのデータは、この欄に貼ってね（Billboard Japan Hot 100の画面をコピーして貼り付け）"></textarea>
     <div id="report" style="display:none;background:rgba(168,204,255,.08);border:1px solid rgba(168,204,255,.25);border-radius:14px;padding:13px;margin-top:12px;font-size:.82rem;line-height:1.8;color:#c9cef2;"></div>
 
     <label class="lb">🎤 ボーカル（妙高さんの声）</label>
@@ -529,6 +529,27 @@ function avoidRule(){const p=pastTitles();
 function getTitle(){const c=$('customTitle').value.trim();return c||state.title||'';}
 function getAnalysis(){return $('analysis').value.trim();}
 function getRaw(){return $('raw').value.trim();}
+/* ビルボードのデータらしいか（順位などの数字だけの行が10行以上あって、曲が10曲以上読める） */
+function looksBillboard(t){t=String(t||'');return !/[=＝]{3,}/.test(t)&&(t.match(/^\s*\d{1,3}\s*$/gm)||[]).length>=10&&parseEntries(t).length>=10;}
+const STRAY_BOXES=[['gemAns','📥 Geminiの答え'],['analysis','2番の分析'],['orig','表記用の歌詞'],['sung','5番の歌詞'],['memo','Sunoメモ'],['sunoRaw','3番のSuno指示文']];
+/* ほかの欄に貼ってしまったビルボードのデータを、1番の欄に移す */
+function rescueRaw(){
+  let found='';
+  for(const [id,name] of STRAY_BOXES){
+    const el=$(id);if(!el||!looksBillboard(el.value))continue;
+    if(!found){$('raw').value=el.value;found=name;}
+    el.value='';if(id==='gemAns'){lastGem='';$('gemRes').innerHTML='';}
+  }
+  if(!found)return false;
+  runLocalAnalysis(true);touched();rebuild();renderSungCheck();
+  toast(`ビルボードのデータが「${found}」の欄に入っていたから、1番の欄に移したよ`);
+  return true;
+}
+function pointRaw(){
+  const r=$('raw');r.scrollIntoView({behavior:'smooth',block:'center'});r.focus();
+  r.style.borderColor='var(--ng)';r.style.boxShadow='0 0 0 3px rgba(255,93,115,.35)';
+  setTimeout(()=>{r.style.borderColor='';r.style.boxShadow='';},2600);
+}
 
 function showReport(st){
   const rep=$('report'),max=st.sorted[0][1];
@@ -1108,7 +1129,7 @@ function touched(){cur.dirty=true;renderLibStat();
   if(cur.id&&canSave){clearTimeout(typingTimer);typingTimer=setTimeout(()=>saveSong({quiet:true}),3000);}}
 function songBody(){
   const now=Date.now();
-  return {kind:'song',app:'2026-11-29',title:getTitle()||'（タイトル未定）',theme:cur.theme||'',vocal:state.vocal,kana:state.kana,status:cur.status,
+  return {kind:'song',app:'2026-12-06',title:getTitle()||'（タイトル未定）',theme:cur.theme||'',vocal:state.vocal,kana:state.kana,status:cur.status,
     memo:$('memo').value,raw:getRaw().slice(0,6000),analysis:getAnalysis(),analysisFull:$('anaFull').value.slice(0,12000),
     sunoPlans:cur.plans.slice(0,3),sunoChosen:cur.chosen,sunoRaw:$('sunoRaw').value,
     lyricsOrig:$('orig').value,sungText:$('sung').value,changes:(cur.changes||[]).slice(-40),
@@ -1428,11 +1449,12 @@ async function runAll(from){
   }finally{lockButtons(false);ctl=null;saveSong({quiet:true});}
 }
 $('runAll').addEventListener('click',()=>{
-  if(!getRaw()){toast('先にビルボードのデータを貼ってね');return;}
+  const moved=!getRaw()&&rescueRaw();
+  if(!getRaw()){toast('1番のいちばん上の欄（赤く光った所）が空っぽだよ。ビルボードの画面をコピーして、そこに貼ってね');pointRaw();return;}
   if(state.titleMode==='own'&&!$('customTitle').value.trim()){toast('「✏️ 自分で指定する」の欄にタイトルを書いてね');$('ownTitle').focus();return;}
   if(MODE==='manual'){
     runLocalAnalysis(true);
-    copyGuide(buildAllInOne(),'まとめプロンプトをコピーしたよ','① Geminiを開いて、貼り付けて送信\n② Geminiの答えを全部コピー\n③ すぐ下の「📥 Geminiの答え」に貼る → ぜんぶの欄に自動で入るよ');
+    copyGuide(buildAllInOne(),'まとめプロンプトをコピーしたよ',(moved?'✅ ビルボードのデータがちがう欄に入っていたから、1番の欄に移したよ\n':'')+'① Geminiを開いて、貼り付けて送信\n② Geminiの答えを全部コピー\n③ すぐ下の「📥 Geminiの答え」に貼る → ぜんぶの欄に自動で入るよ');
     $('pasteBack').scrollIntoView({behavior:'smooth',block:'center'});return;
   }
   runAll('analysis');
@@ -1493,7 +1515,9 @@ function applyMarked(o){
 }
 let lastGem='';
 function onGemAns(){
-  const t=$('gemAns').value;if(!t.trim()||t===lastGem)return;lastGem=t;
+  const t=$('gemAns').value;if(!t.trim()||t===lastGem)return;
+  if(looksBillboard(t)){rescueRaw();return;}
+  lastGem=t;
   const o=parseMarked(t);const res=$('gemRes');
   if(!Object.keys(o).length){
     res.innerHTML='<div class="vsum bad">⚠️ 見出し（===歌詞=== など）が見つからなかったよ。Geminiの答えを<b>最初から最後まで全部</b>コピーして貼ってね。</div>';return;}
