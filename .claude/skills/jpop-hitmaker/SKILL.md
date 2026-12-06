@@ -80,6 +80,8 @@ description: 妙高（あまかみこう）さんの「J-POPヒットメーカ�
   - `sample=denied` … 許可がオフ → 帯のボタン（`permissions.manage()`）で許可する。
   - PCのファイルとして開いた（`window.claude` がない） → 手動。PCファイルでは自動は動かない、と正直に伝える。
 - 妙高さんが「動かない」と言ったら、帯の色と診断の1行を聞く。
+- **ダウンロードしたファイル（hitmaker-*.html）では一気に作れない**（2026-12-06 に妙高さんが実際にここでつまずいた）。ファイルを渡すときは「⚡で一気に作るのは claude.ai のサイドバーから。ダウンロード版はGeminiに1回貼る形」と、いちばん最初に大きく伝える。
+  ダウンロード版も自動にするには、Claude API キー（従量課金で別料金）をページに入れる仕組みが要る。妙高さんが望んだときだけ作る。
 
 技術メモ：`await claude.use('sample')` が null なら手動。`SAMPLE(prompt,{signal,cache:false,modelTier:'complex',onText})`、`SAMPLE.json(...)`。`sample` にWeb検索はない。保存は `db`（自分だけのコレクション）。読み方辞書は db の `yomi-dict` 文書。
 
